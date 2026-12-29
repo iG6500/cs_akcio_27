@@ -8,7 +8,7 @@ import { oldal, megosztoOldal, megosztoKep, szotar } from './sablon.mjs';
 
 const arg = n => { const i = process.argv.indexOf('--' + n); return i < 0 ? null : process.argv[i + 1] || true; };
 const hiba = s => { console.error('\nHIBA: ' + s + '\n'); process.exit(1); };
-const vazlatMod = process.argv.includes('--vazlat');
+let vazlatMod = process.argv.includes('--vazlat');
 const cfg = JSON.parse(fs.readFileSync('beallitasok.json', 'utf8'));
 const maiHonap = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Budapest' }).format(new Date()).slice(0, 7);
 
@@ -20,8 +20,11 @@ const betolt = f => {
 const honapok = fajlok.map(betolt);
 const kert = arg('honap');
 const kiadott = honapok.filter(h => h.allapot === 'kesz' && h.id <= maiHonap);
+// Az első kész hónapig a legutolsó hónap látszik, mindig vázlatként: nem indexelhető, és az űrlap nem küld.
+const indulasElott = !kert && !vazlatMod && !kiadott.length;
+if (indulasElott) { vazlatMod = true; console.warn('FIGYELEM: még nincs kiadott hónap, vázlatot teszek ki.'); }
 const akt = kert ? honapok.find(h => h.id === kert) : vazlatMod ? honapok.at(-1) : kiadott.at(-1);
-if (!akt) hiba(kert ? `nincs honapok/${kert}.json` : `nincs "kesz" állapotú hónap ${maiHonap}-ig, ezért nem frissítem az oldalt.`);
+if (!akt) hiba(kert ? `nincs honapok/${kert}.json` : 'nincs egyetlen hónap sem a honapok mappában');
 if (akt.allapot !== 'kesz' && !vazlatMod) hiba(`${akt.id} még vázlat. Élesítéshez: "allapot": "kesz".`);
 if (akt.id < maiHonap) console.warn(`FIGYELEM: a ${maiHonap} hónap még nincs kész, a ${akt.id} marad kint lejárt jelzéssel.`);
 
@@ -50,7 +53,7 @@ const beagyaz = f => `data:${{ webp: 'image/webp', woff2: 'font/woff2', png: 'im
 const betuk = [['latin', 'U+0-FF'], ['latin-ext', 'U+100-2FF']].map(([n, r]) => [beagyaz(`betuk/sofia-sans-extra-condensed-${n}-wght-normal.woff2`), r]);
 const cimMeret = async s => { const [sor, szo] = await szelesseg(page, betuk, [`${s.jelzo} akció`, s.jelzo]); return Object.assign(s, { sor, szo }); };
 
-const sz = await cimMeret(szotar(akt, cfg, { vazlat: vazlatMod && akt.allapot !== 'kesz', meret }));
+const sz = await cimMeret(szotar(akt, cfg, { vazlat: indulasElott || (vazlatMod && akt.allapot !== 'kesz'), meret }));
 fs.writeFileSync('dist/index.html', oldal(sz));
 fs.copyFileSync('src/stilus.css', 'dist/stilus.css'); fs.copyFileSync('src/app.js', 'dist/app.js');
 
