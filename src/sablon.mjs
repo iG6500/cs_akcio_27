@@ -1,0 +1,212 @@
+const HO = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
+const nagy = s => s[0].toUpperCase() + s.slice(1);
+const e = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const szam = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
+const ft = n => szam(n) + '\u00a0Ft';
+const tel = t => t.replace(/^\+36(\d\d)(\d{3})(\d{4})$/, '06\u00a0$1\u00a0$2\u00a0$3');
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const kepUt = k => `img/${k.replace(/\.\w+$/, '')}.webp`;
+const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
+
+const IKON = {
+  telefon: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+  plusz: '<path d="M12 5v14M5 12h14"/>', pipa: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  ajandek: '<path d="M3 8h18v4H3zM5 12h14v9H5zM12 8v13M12 8C9.5 3.5 5.5 5 7.5 8M12 8c2.5-4.5 6.5-3 4.5 0"/>',
+};
+const ikon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`;
+
+export function szotar(h, cfg, { vazlat = false, meret = {} } = {}) {
+  const [ev, ho] = h.id.split('-').map(Number), nev = HO[ho - 1], jelzo = nagy(nev) + 'i';
+  const napok = new Date(ev, ho, 0).getDate();
+  const termekek = h.termekek.map(t => ({ ...t, id: slug(t.cikkszam), szazalek: t.regi ? Math.round((1 - t.ar / t.regi) * 100) : 0 }));
+  const gepek = h.gepek.map(g => ({ ...g, id: 'gep-' + slug(g.nev) }));
+  const max = Math.max(0, ...termekek.map(t => t.szazalek));
+  const vege = `${nev} ${napok}-ig`;
+  const cim = `${jelzo} akció: alkatrészek és gépek | Chemical-Seed`;
+  const leiras = `${jelzo} akció a Chemical-Seednél: ${termekek.length} alkatrész és kiegészítő${max ? ` akár ${max}% kedvezménnyel` : ''}${gepek.length ? `, ${gepek[0].marka} gépajánlat` : ''}. ${nagy(vege)}, a készlet erejéig.`;
+  const llms = `# Chemical-Seed havi akció\n\n> ${leiras}\n\nEz az oldal minden hónapban megújul, a címe változatlan: ${cfg.cim}/\nAz árak nettó árak (+ ÁFA). Érvényesség: ${ev}. ${vege}, a készlet erejéig.\n\n## Termékek\n${termekek.map(t => `- ${t.marka} ${t.nev} (${t.cikkszam}): ${t.ar ? ft(t.ar) + ' + ÁFA' : 'ár kérésre'}`).join('\n')}\n\n## Gépek\n${gepek.map(g => `- ${g.marka} ${g.nev}: ${szam(g.ar_eur)} EUR-tól`).join('\n')}\n\n## Telephelyek\n${cfg.telephelyek.map(t => t.nev).join(', ')}\n`;
+  return { h, cfg, vazlat, meret, ev, ho, nev, jelzo, napok, termekek, gepek, max, vege, cim, leiras, llms, szin: h.szin || cfg.havi_szinek[h.id.slice(5)] };
+}
+
+const fej = (s, ogUrl) => `<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${e(s.cim)}</title>
+<meta name="description" content="${e(s.leiras)}">
+<link rel="canonical" href="${s.cfg.cim}/">
+${s.vazlat ? '<meta name="robots" content="noindex,nofollow">' : '<meta name="robots" content="index,follow,max-image-preview:large">'}
+<meta property="og:type" content="website"><meta property="og:site_name" content="Chemical-Seed"><meta property="og:locale" content="hu_HU">
+<meta property="og:title" content="${e(`${s.jelzo} akció${s.max ? `, akár −${s.max}%` : ''} | Chemical-Seed`)}">
+<meta property="og:description" content="${e(s.leiras)}">
+<meta property="og:url" content="${ogUrl}">
+<meta property="og:image" content="${s.cfg.cim}/og/${s.h.id}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${e(`Chemical-Seed ${s.nev}i akció`)}">
+<meta name="twitter:card" content="summary_large_image">`;
+
+// Havi megosztólink: a Facebook az adott hónap képét és címét olvassa ki, az ember a fix oldalra jut.
+export const megosztoOldal = s => `<!DOCTYPE html>
+<html lang="hu"><head>
+${fej(s, `${s.cfg.cim}/${s.h.id}/`)}
+<script>location.replace('../' + location.search + location.hash)</script>
+</head><body><p><a href="../">Tovább az aktuális akcióhoz</a></p></body></html>
+`;
+
+function strukturalt(s) {
+  const u = s.cfg.cim, vege = `${s.h.id}-${s.napok}`;
+  return json({
+    '@context': 'https://schema.org', '@graph': [
+      { '@type': 'Organization', '@id': u + '/#org', name: s.cfg.ceg, url: 'https://www.chemicalseed.hu/', logo: u + '/logo.png', telephone: s.cfg.telefon.alkatresz,
+        location: s.cfg.telephelyek.map(t => ({ '@type': 'Place', name: 'Chemical-Seed ' + t.nev, ...(t.telefon && { telephone: t.telefon }), address: { '@type': 'PostalAddress', addressLocality: t.nev, addressCountry: 'HU' } })) },
+      { '@type': 'WebSite', '@id': u + '/#site', url: u + '/', name: 'Chemical-Seed akció', inLanguage: 'hu', publisher: { '@id': u + '/#org' } },
+      { '@type': 'CollectionPage', url: u + '/', name: s.cim, description: s.leiras, inLanguage: 'hu', isPartOf: { '@id': u + '/#site' },
+        mainEntity: { '@type': 'ItemList', numberOfItems: s.termekek.length, itemListElement: s.termekek.map((t, i) => ({
+          '@type': 'ListItem', position: i + 1, item: { '@type': 'Product', name: `${t.marka} ${t.nev}`.trim(), sku: t.cikkszam, image: `${u}/${kepUt(t.kep)}`, ...(t.marka && { brand: { '@type': 'Brand', name: t.marka } }),
+            ...(t.ar && { offers: { '@type': 'Offer', url: `${u}/?t=${t.id}`, price: t.ar, priceCurrency: 'HUF', priceValidUntil: vege, priceSpecification: { '@type': 'PriceSpecification', price: t.ar, priceCurrency: 'HUF', valueAddedTaxIncluded: false }, seller: { '@id': u + '/#org' } } }) } })) } },
+    ],
+  });
+}
+
+const kep = (s, k, alt, extra = '') => { const m = s.meret[k] || {}; return `<img src="${kepUt(k)}" width="${m.w}" height="${m.h}" alt="${e(alt)}" ${extra}>`; };
+const ar = t => t.ar
+  ? `<span class="ar"><b>${ft(t.ar)}</b> <small>+ ÁFA</small></span>${t.regi ? `<span class="regi"><s>${ft(t.regi)}</s> listaár</span>` : ''}`
+  : '<span class="ar"><b>Ár kérésre</b></span>';
+
+const termek = s => t => `<li class="termek${t.kiemelt ? ' kiemelt' : ''}" data-kat="${t.kategoria}" data-id="${t.id}">
+  <button type="button" class="nyit" data-nyit="${t.id}" aria-haspopup="dialog">
+    <span class="kep">${kep(s, t.kep, '', 'loading="lazy"')}${t.szazalek ? `<span class="szazalek">−${t.szazalek}%</span>` : ''}</span>
+    <span class="nev">${t.marka ? `<span class="marka">${e(t.marka)}</span> ` : ''}${e(t.nev)}</span>
+    <span class="arak">${ar(t)}</span>
+    ${t.feltetel ? `<span class="plusz">${e(t.feltetel.replace(/(\d) (?=\d|db|Ft)/g, '$1\u00a0'))}</span>` : ''}
+    ${t.ajandek ? `<span class="plusz">${ikon('ajandek')} Ajándék: ${e(t.ajandek.nev)}</span>` : ''}
+  </button>
+  <button type="button" class="listara" data-lista="${t.id}" aria-pressed="false" aria-label="Listára: ${e(t.nev)}">${ikon('plusz')}${ikon('pipa')}</button>
+</li>`;
+
+const gep = s => g => `<article class="gep">
+  ${kep(s, g.kep, `${g.marka} ${g.nev}`, 'loading="lazy"')}
+  <div>
+    <h3>${e(g.marka)} ${e(g.nev)}</h3>
+    <p>${e(g.leiras)}</p>
+    <p class="ar"><b>${szam(g.ar_eur)}</b> <small>EUR-tól</small></p>
+    ${g.ajandek ? `<p class="plusz">${ikon('ajandek')} Ajándék: ${e(g.ajandek)}</p>` : ''}
+    <p class="gombok"><button type="button" class="gomb" data-ker="${g.id}">Ajánlatot kérek</button>${g.link ? `<a href="${e(g.link)}" target="_blank" rel="noopener">A gép részletei</a>` : ''}</p>
+  </div>
+</article>`;
+
+export function oldal(s) {
+  const { cfg } = s, kat = Object.entries(cfg.kategoriak).map(([k, v]) => [k, v.nev, s.termekek.filter(t => t.kategoria === k).length]).filter(x => x[2]);
+  const kliens = {
+    honap: s.h.id, napok: s.napok, nev: s.nev, vazlat: s.vazlat, goatcounter: cfg.goatcounter, mc: cfg.mailchimp, tel: cfg.telefon.alkatresz,
+    kat: Object.fromEntries(Object.entries(cfg.kategoriak).map(([k, v]) => [k, v.mailchimp])),
+    termekek: [...s.termekek.map(t => ({ id: t.id, nev: `${t.marka} ${t.nev}`.trim(), sku: t.cikkszam, kat: t.kategoria, kep: kepUt(t.kep), info: t.info, ar: t.ar ? `${ft(t.ar)} + ÁFA` : 'Ár kérésre', regi: t.regi && ft(t.regi), szazalek: t.szazalek, feltetel: t.feltetel, ajandek: t.ajandek && { nev: t.ajandek.nev, kep: kepUt(t.ajandek.kep) } })),
+      ...s.gepek.map(g => ({ id: g.id, nev: `${g.marka} ${g.nev}`, sku: 'gép', kat: 'gep', kep: kepUt(g.kep), ar: `${szam(g.ar_eur)} EUR-tól` }))],
+  };
+  return `<!DOCTYPE html>
+<html lang="hu">
+<head>
+${fej(s, cfg.cim + '/')}
+<meta name="theme-color" content="#0a1a3a">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="betuk/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="stilus.css">
+<style>:root{--ho:${s.szin};--sor:${s.sor.toFixed(3)};--szo:${s.szo.toFixed(3)}}</style>
+<script type="application/ld+json">${strukturalt(s)}</script>
+</head>
+<body>
+${s.vazlat ? '<p class="vazlat">Tervvázlat mintaadatokkal. Az árak és az érvényesség nem élő ajánlat, az űrlap nem küld adatot.</p>' : ''}
+<header class="fejlec">
+  <a href="https://www.chemicalseed.hu/" aria-label="Chemical-Seed főoldal"><img src="logo.png" width="137" height="44" alt="Chemical-Seed"></a>
+  <nav aria-label="Oldalon belül"><a href="#termekek">Alkatrészek</a>${s.gepek.length ? '<a href="#gepek">Gépek</a>' : ''}<a href="#telephelyek">Telephelyek</a></nav>
+  <a class="hivas" href="tel:${cfg.telefon.alkatresz}" data-hivas="fejlec">${ikon('telefon')}<span>${tel(cfg.telefon.alkatresz)}</span></a>
+</header>
+<p class="lejart" id="lejart" hidden>A ${s.nev}i akció lezárult, az új kínálat hamarosan itt lesz. Addig hívj minket: <a href="tel:${cfg.telefon.alkatresz}">${tel(cfg.telefon.alkatresz)}</a></p>
+<main>
+<section class="hero">
+  <h1><span>${s.jelzo}</span> <span>akció</span></h1>
+  <div class="szoveg">
+    <p>${e(s.h.bevezeto)}</p>
+    <p class="gombok"><a class="gomb" href="#termekek">Megnézem az akciókat</a>${s.gepek.length ? '<a href="#gepek">Gépajánlat</a>' : ''}</p>
+  </div>
+  <div class="polc" aria-hidden="true">${s.h.hero.map(k => kep(s, k, '')).join('')}${s.max ? `<span class="matrica"><small>akár</small>−${s.max}%</span>` : ''}</div>
+</section>
+<section class="naptar" aria-label="Érvényesség">
+  <p id="hatravan">${nagy(s.vege)}, a készlet erejéig</p>
+  <ol aria-hidden="true">${Array.from({ length: s.napok }, (_, i) => `<li>${i + 1}</li>`).join('')}</ol>
+</section>
+
+<section class="termekek" id="termekek">
+  <div class="cimsor"><h2>Alkatrészek és kiegészítők</h2><p>Jelöld ki a „+” gombbal, ami kell, és kérj rájuk egyben ajánlatot. Az árak nettó árak.</p></div>
+  <div class="szurok" role="group" aria-label="Szűrés"><button type="button" data-szuro="" aria-pressed="true">Mind <span>${s.termekek.length}</span></button>${kat.map(([k, n, db]) => `<button type="button" data-szuro="${k}" aria-pressed="false">${n} <span>${db}</span></button>`).join('')}</div>
+  <ul class="racs">
+${s.termekek.map(termek(s)).join('\n')}
+  </ul>
+</section>
+${s.gepek.length ? `
+<section class="gepek" id="gepek">
+  <div class="cimsor"><h2>A hónap gépajánlata</h2><p>Gépértékesítés: <a href="tel:${cfg.telefon.gep}" data-hivas="gep">${tel(cfg.telefon.gep)}</a></p></div>
+  ${s.gepek.map(gep(s)).join('\n')}
+</section>` : ''}
+
+<section class="telephelyek" id="telephelyek">
+  <div class="cimsor"><h2>Hét telephely</h2><p>Hívd a hozzád legközelebbit, vagy vedd át ott, amit rendeltél.</p></div>
+  <ul>${cfg.telephelyek.map(t => `<li><h3>${t.nev}</h3>${t.telefon ? `<a href="tel:${t.telefon}" data-hivas="${slug(t.nev)}">${tel(t.telefon)}</a><a href="mailto:${t.email}">${t.email}</a>` : ''}</li>`).join('')}</ul>
+</section>
+
+<section class="kerdesek">
+  <h2>Gyakori kérdések</h2>
+  <div>
+    <details><summary>Meddig érvényesek az árak?</summary><p>${s.ev}. ${s.vege}, vagy amíg a készlet tart. A következő hónapban új kínálat kerül ugyanerre a címre.</p></details>
+    <details><summary>Hogyan kérhetek ajánlatot több termékre?</summary><p>Jelöld ki a termékeket a „+” gombbal, majd az alsó sávban nyomd meg az „Ajánlatot kérek” gombot. Gépet is tehetsz ugyanarra a listára.</p></details>
+    <details><summary>Bruttó vagy nettó árakat látok?</summary><p>Az árak nettó árak, az ÁFÁ-t nem tartalmazzák. A gépek ára euróban értendő.</p></details>
+    <details><summary>Honnan tudom, hogy jó-e a gépemhez az alkatrész?</summary><p>Kollégánk a visszahíváskor egyezteti veled a géptípust és a cikkszámot, mielőtt megrendeled.</p></details>
+  </div>
+</section>
+</main>
+<footer>
+  <p>${e(cfg.ceg)}. A képek illusztrációk. Az ajánlat ${s.ev}. ${s.nev} 1. és ${s.napok}. között, a készlet erejéig érvényes.</p>
+  <p><a href="${cfg.adatkezeles}" target="_blank" rel="noopener">Adatkezelési tájékoztató</a> <a href="https://www.chemicalseed.hu/">chemicalseed.hu</a></p>
+</footer>
+
+<div class="sav" id="sav" role="region" aria-label="A listád" hidden><span id="savDb"></span><button type="button" class="gomb" id="savKer">Ajánlatot kérek</button><button type="button" class="szoveggomb" id="savTorol">Lista törlése</button></div>
+
+<dialog id="reszlet" aria-labelledby="rNev"><button type="button" class="bezar" data-bezar aria-label="Bezárás">${ikon('x')}</button><div id="rTest"></div></dialog>
+
+<dialog id="keres" aria-labelledby="kCim"><button type="button" class="bezar" data-bezar aria-label="Bezárás">${ikon('x')}</button>
+  <form id="urlap" novalidate>
+    <h2 id="kCim">Ajánlatot kérek</h2>
+    <ul id="kLista"></ul>
+    <div class="mezok">
+      <label>Vezetéknév<input name="LNAME" autocomplete="family-name" required></label>
+      <label>Keresztnév<input name="FNAME" autocomplete="given-name" required></label>
+      <label>Telefonszám<input name="PHONE" type="tel" autocomplete="tel" required></label>
+      <label>E-mail<input name="EMAIL" type="email" autocomplete="email" required></label>
+      <label class="szeles">Melyik telephely van közel hozzád?<select name="telephely" required><option value="">Válassz telephelyet</option>${cfg.telephelyek.filter(t => t.urlapon).map(t => `<option>${t.nev}</option>`).join('')}<option>Még nem tudom</option></select></label>
+      <label class="szeles pipas"><input type="checkbox" name="gdpr" required><span>Elolvastam és elfogadom az <a href="${cfg.adatkezeles}" target="_blank" rel="noopener">adatkezelési tájékoztatót</a>.</span></label>
+    </div>
+    <p class="uzenet" id="uzenet" role="alert"></p>
+    <button type="submit" class="gomb">Elküldöm</button>
+  </form>
+  <div id="siker" hidden tabindex="-1"><h2>Megkaptuk, visszahívunk</h2><p>Kollégánk a megadott számon keres az ajánlattal. Ha sürgős: <a href="tel:${cfg.telefon.alkatresz}">${tel(cfg.telefon.alkatresz)}</a></p><button type="button" class="gomb" data-bezar>Vissza az akciókhoz</button></div>
+</dialog>
+<script id="adat" type="application/json">${json(kliens)}</script>
+<script src="app.js" defer></script>
+</body>
+</html>
+`;
+}
+
+export function megosztoKep(s, w, h, beagyaz) {
+  const allo = h > w, f = (n, r) => `@font-face{font-family:C;font-weight:1 1000;src:url(${beagyaz(`betuk/sofia-sans-extra-condensed-${n}-wght-normal.woff2`)});unicode-range:${r}}`;
+  const m = allo ? (w - 100) / Math.max(s.szo, 1.6) : (w - 84) / s.sor;
+  return `<!DOCTYPE html><style>${f('latin', 'U+0-FF,U+2000-22FF')}${f('latin-ext', 'U+100-2FF')}
+*{margin:0;box-sizing:border-box}body{width:${w}px;height:${h}px;overflow:hidden;background:${s.szin};color:#0a1a3a;font:800 40px/1 C;position:relative}
+h1{font:900 ${Math.min(m, allo ? 440 : 330)}px/.8 C;letter-spacing:-.02em;padding:${allo ? '70px 50px 0' : '50px 40px 0'};${allo ? '' : 'white-space:nowrap'}}
+.p{position:absolute;right:${allo ? 40 : 30}px;${allo ? 'left:40px;' : 'left:400px;'}bottom:${allo ? 160 : 30}px;height:${allo ? 520 : 330}px;display:flex;align-items:flex-end;justify-content:flex-end}
+.p img{height:var(--m);width:auto;margin-left:-3%;min-width:0;object-fit:contain;filter:drop-shadow(0 14px 12px rgba(10,26,58,.28))}
+.b{position:absolute;left:0;bottom:0;background:#0a1a3a;color:#fff;${allo ? 'width:100%;height:130px;padding:0 50px;display:flex;align-items:center;justify-content:space-between;font-size:54px' : 'width:370px;height:236px;padding:36px 40px;font-size:46px;border-top-right-radius:28px'}}
+.b img{width:${allo ? 230 : 210}px;display:block;${allo ? '' : 'margin-bottom:34px'}}
+.x{position:absolute;${allo ? 'right:60px;top:705px' : 'left:44px;top:300px'};background:#d6202b;color:#fff;font-size:${allo ? 150 : 72}px;font-weight:900;padding:.06em .18em .1em;border-radius:.12em;transform:rotate(-4deg)}.x small{font-size:.45em;font-weight:800}</style>
+<h1>${s.jelzo}${allo ? '<br>' : ' '}akció</h1>
+<div class="p">${s.h.hero.map((k, i) => `<img src="${beagyaz(kepUt(k))}" style="--m:${[100, 58, 50, 62, 52][i] || 50}%">`).join('')}</div>
+${s.max ? `<div class="x"><small>akár</small> −${s.max}%</div>` : ''}
+<div class="b"><img src="${beagyaz('logo.png')}">${nagy(s.vege)}</div>`;
+}

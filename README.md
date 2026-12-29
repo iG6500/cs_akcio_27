@@ -1,0 +1,51 @@
+# Chemical-Seed havi akció
+
+Egy fix cím, havonta cserélt kínálat. Minden hónap egy adatfájl: `honapok/ÉÉÉÉ-HH.json`. Az oldal, a Google-adatok és a megosztóképek ebből épülnek.
+
+## Havi teendő
+
+1. Másold le az előző hónap fájlját, például `honapok/2027-02.json` néven.
+2. Írd át a `termekek`, `gepek`, `hero` és `bevezeto` részt. Az ár egész szám (`115000`), a százalékot az oldal számolja.
+3. Az új képeket tedd a `kepek/` mappába: JPG, fehér háttér. A hátteret a rendszer leveszi.
+4. Ha minden végleges: `"allapot": "kesz"`. A következő hónapot előre is felteheted, csak a hónap elején jelenik meg.
+5. A Facebookra a havi linket tedd ki: `…/2027-02/`. Kiposztolás előtt nézd meg a [Facebook Sharing Debuggerben](https://developers.facebook.com/tools/debug/).
+
+A posztkép (1080×1350) itt lesz: `…/og/2027-02-poszt.jpg`.
+
+## Termék mezői
+
+| Mező | Kötelező | Mire való |
+|---|---|---|
+| `nev`, `cikkszam`, `kategoria`, `kep` | igen | alapadatok; a kategóriák a `beallitasok.json`-ban vannak |
+| `marka`, `info` | | márka, egysoros kiegészítés |
+| `ar`, `regi` | | nettó ár és listaár; `ar` nélkül „Ár kérésre” |
+| `feltetel` | | mennyiségi feltétel, például „2 db vásárlása esetén…” |
+| `ajandek` | | `{ "nev": "…", "kep": "….jpg" }` |
+| `kiemelt` | | `true`: dupla széles csempe |
+
+A `hero` 3–4 képnevet vár, az első lesz a legnagyobb. A hónap színe a `beallitasok.json`-ból jön, egy hónapban a `"szin": "#…"` felülírja.
+Ha egy kép belsejében fehér folt marad (például tömlőhurokban), vedd fel az `atlatszo_belso` listára.
+
+## Linkek
+
+| Cím | Mire |
+|---|---|
+| `/` | hirdetés, QR-kód, aláírás, Google: mindig az aktuális hónap |
+| `/2027-01/` | Facebook-poszt: megőrzi a havi képet, a látogatót a `/` címre viszi |
+| `/?t=729-10629` | egy termék ablakát nyitja meg |
+
+## Helyi előnézet
+
+```bash
+npm install
+npm run elonezet -- --honap 2027-01
+npx serve dist
+```
+
+Az előnézet nem indexelhető, és az űrlapja nem küld adatot.
+
+## Élesítés
+
+A `.github/workflows/oldal.yml` a `main` ág minden módosításakor és naponta 9 óra után újraépíti az oldalt. Hibás ár, hiányzó kép vagy vázlat esetén leáll, és a régi oldal marad kint.
+
+Egyszeri beállítás: Settings → Pages → Source: GitHub Actions, majd a saját domain átvétele a `cs_advent` repóból.

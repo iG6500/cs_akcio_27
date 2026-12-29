@@ -1,0 +1,43 @@
+{
+  "cim": "https://www.akciochemicalseed.hu",
+  "ceg": "Chemical-Seed Kft.",
+  "adatkezeles": "https://chemicalseed.hu/adatvedelmi-tajekoztato",
+  "goatcounter": "",
+  "telefon": {
+    "alkatresz": "+36305723319",
+    "gep": "+36306990624"
+  },
+  "mailchimp": {
+    "action": "https://xtratech.us18.list-manage.com/subscribe/post-json?u=859ff0560bf14ca6c051f7f8e&id=4774a6baa8&f_id=00d2a8e6f0",
+    "tag": "3056008",
+    "csapda": "b_859ff0560bf14ca6c051f7f8e_4774a6baa8",
+    "telephelyMezo": "MMERGE18",
+    "erdeklodesMezo": "MMERGE19",
+    "termekMezo": "MMERGE22",
+    "gdprMezo": "MMERGE11"
+  },
+  "kategoriak": {
+    "alkatresz": { "nev": "Gépalkatrész", "mailchimp": "Gépalkatrészek" },
+    "elektromos": { "nev": "Elektromos", "mailchimp": "Gépalkatrészek" },
+    "abroncs": { "nev": "Abroncs", "mailchimp": "Gumiabroncsok" },
+    "kenoanyag": { "nev": "Olaj és folyadék", "mailchimp": "Kenőanyagok & olajok" },
+    "szerszam": { "nev": "Szerszám", "mailchimp": "Szerszám" },
+    "merch": { "nev": "JCB ruházat, ajándék", "mailchimp": "Merchandise" },
+    "gep": { "nev": "Gép", "mailchimp": "TECNOMA gépek" }
+  },
+  "telephelyek": [
+    { "nev": "Debrecen" },
+    { "nev": "Újhartyán", "telefon": "+36305723319", "email": "rendeles@chemicalseed.hu", "urlapon": true },
+    { "nev": "Békés", "telefon": "+36302377403", "email": "rendelesbekes@chemicalseed.hu", "urlapon": true },
+    { "nev": "Jászfényszaru", "telefon": "+36303732826", "email": "rendelesjasz@chemicalseed.hu", "urlapon": true },
+    { "nev": "Kaba", "telefon": "+36303732631", "email": "rendeleskaba@chemicalseed.hu", "urlapon": true },
+    { "nev": "Kaposvár", "telefon": "+36303731482", "email": "rendeleskaposvar@chemicalseed.hu", "urlapon": true },
+    { "nev": "Pápa", "telefon": "+36307108904", "email": "rendelespapa@chemicalseed.hu", "urlapon": true }
+  ],
+  "atlatszo_belso": ["729-10629.jpg", "A-38120221.jpg", "J34560076.jpg"],
+  "havi_szinek": {
+    "01": "#b9d8f2", "02": "#f7b119", "03": "#b6dc8a", "04": "#ffd84d",
+    "05": "#8fd6b4", "06": "#ffc21f", "07": "#ff9f5a", "08": "#f7b119",
+    "09": "#e9b872", "10": "#f39a4a", "11": "#c5cbd6", "12": "#a9cdee"
+  }
+}

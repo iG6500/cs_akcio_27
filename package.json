@@ -1,0 +1,11 @@
+{
+  "name": "cs-havi-akcio",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node src/build.mjs",
+    "elonezet": "node src/build.mjs --vazlat"
+  },
+  "dependencies": { "playwright-core": "^1.56.0" }
+}

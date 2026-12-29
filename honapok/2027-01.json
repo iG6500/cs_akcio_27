@@ -1,0 +1,242 @@
+{
+  "allapot": "vazlat",
+  "bevezeto": "Akkumulátor, abroncs, fényszóró, fagyálló: ami a téli munkához és a tavaszi felkészüléshez kell. Állítsd össze a listádat, kollégánk visszahív az ajánlattal.",
+  "hero": [
+    "michelin-xmcl.jpg",
+    "729-10629.jpg",
+    "SIM0027.jpg",
+    "A-38120221.jpg"
+  ],
+  "termekek": [
+    {
+      "nev": "Akkumulátor, nagy",
+      "cikkszam": "729/10629",
+      "marka": "JCB",
+      "kategoria": "elektromos",
+      "kep": "729-10629.jpg",
+      "ar": 115000,
+      "regi": 145690,
+      "kiemelt": true,
+      "ajandek": {
+        "nev": "Chemical-Seed naptár 2027",
+        "kep": "gift-naptar-2027.jpg"
+      }
+    },
+    {
+      "nev": "XMCL 460/70R24 abroncs, traktormintás",
+      "cikkszam": "XMCL460/70R24",
+      "marka": "Michelin",
+      "kategoria": "abroncs",
+      "kep": "michelin-xmcl.jpg",
+      "ar": 280000,
+      "regi": 430000,
+      "kiemelt": true
+    },
+    {
+      "nev": "LED fényszóró szett",
+      "cikkszam": "SIM0027",
+      "marka": "JCB",
+      "kategoria": "elektromos",
+      "kep": "SIM0027.jpg",
+      "ar": 85000,
+      "regi": 99000,
+      "kiemelt": true
+    },
+    {
+      "nev": "Fagyálló koncentrátum, 5 l",
+      "cikkszam": "4006/1801",
+      "marka": "JCB",
+      "kategoria": "kenoanyag",
+      "kep": "4006-1801.jpg",
+      "ar": 9950,
+      "regi": 12375
+    },
+    {
+      "nev": "AdBlue, 10 l",
+      "cikkszam": "4007/1009",
+      "marka": "JCB",
+      "kategoria": "kenoanyag",
+      "kep": "4007-1009.jpg",
+      "ar": 4500,
+      "regi": 4690,
+      "feltetel": "2 db vásárlása esetén 3 995 Ft/db + ÁFA"
+    },
+    {
+      "nev": "18PGG-VS zsírzópisztoly, 18 V",
+      "cikkszam": "A-38120221",
+      "marka": "JCB",
+      "kategoria": "szerszam",
+      "kep": "A-38120221.jpg",
+      "ar": 43000,
+      "regi": 45720,
+      "info": "Akkumulátor és töltő nélkül"
+    },
+    {
+      "nev": "Gömbcsukló teleszkópos rakodóhoz",
+      "cikkszam": "448/17902",
+      "marka": "JCB",
+      "kategoria": "alkatresz",
+      "kep": "448-17902.jpg",
+      "ar": 55200,
+      "regi": 70010,
+      "info": "Gyártási év: 2004–2026"
+    },
+    {
+      "nev": "Sebességjeladó teleszkópos rakodóhoz",
+      "cikkszam": "716/D2729",
+      "marka": "JCB",
+      "kategoria": "elektromos",
+      "kep": "716-D2729.jpg",
+      "ar": 47200,
+      "regi": 67855,
+      "info": "Gyártási év: 2004–2025"
+    },
+    {
+      "nev": "MIR221 500/70R24 abroncs, betonmintás",
+      "cikkszam": "8904365504499",
+      "marka": "Ascenso",
+      "kategoria": "abroncs",
+      "kep": "ascenso-mir221.jpg",
+      "ar": 215000,
+      "regi": 250000,
+      "info": "164A8/B, tömlő nélküli"
+    },
+    {
+      "nev": "Vonófej D50, 100–110",
+      "cikkszam": "9274007109",
+      "marka": "JOSKIN",
+      "kategoria": "alkatresz",
+      "kep": "9274007109.jpg",
+      "ar": 88000,
+      "regi": 114000
+    },
+    {
+      "nev": "DEF szintadó",
+      "cikkszam": "320/D9237",
+      "marka": "JCB",
+      "kategoria": "elektromos",
+      "kep": "320-D9237.jpg",
+      "ar": 299000,
+      "regi": 402185
+    },
+    {
+      "nev": "Fülkebak, jobb első",
+      "cikkszam": "402/D0647",
+      "marka": "JCB",
+      "kategoria": "alkatresz",
+      "kep": "402-D0647.jpg",
+      "ar": 61900,
+      "regi": 90070,
+      "info": "Teleszkópos rakodókhoz, 2019–2026"
+    },
+    {
+      "nev": "Vákuumolaj, 5 l",
+      "cikkszam": "J34560076",
+      "marka": "JOSKIN",
+      "kategoria": "kenoanyag",
+      "kep": "J34560076.jpg",
+      "ar": 17500,
+      "regi": 22500
+    },
+    {
+      "nev": "Téli szélvédőmosó, 5 l",
+      "cikkszam": "JP002-005-JPL",
+      "marka": "",
+      "kategoria": "kenoanyag",
+      "kep": "JP002-005-JPL.jpg",
+      "ar": 1533,
+      "regi": 1825
+    },
+    {
+      "nev": "Féktisztító spray",
+      "cikkszam": "8901087",
+      "marka": "WÜRTH",
+      "kategoria": "kenoanyag",
+      "kep": "8901087.jpg",
+      "ar": 850,
+      "regi": 1100
+    },
+    {
+      "nev": "Koptatóbetét teleszkópos rakodóhoz",
+      "cikkszam": "402/G1578",
+      "marka": "JCB",
+      "kategoria": "alkatresz",
+      "kep": "402-G1578.jpg",
+      "ar": 22150,
+      "regi": 25650,
+      "info": "Gyártási év: 2004–2026"
+    },
+    {
+      "nev": "94 részes szerszámkészlet",
+      "cikkszam": "A-38210160",
+      "marka": "JCB",
+      "kategoria": "szerszam",
+      "kep": "A-38210160.jpg",
+      "info": "Króm-vanádium acél"
+    },
+    {
+      "nev": "18PAG-125 akkus sarokcsiszoló, 125 mm",
+      "cikkszam": "A-38140104",
+      "marka": "JCB",
+      "kategoria": "szerszam",
+      "kep": "A-38140104.jpg"
+    },
+    {
+      "nev": "Pulóver, fekete",
+      "cikkszam": "JCB3110",
+      "marka": "JCB",
+      "kategoria": "merch",
+      "kep": "jcb3110.jpg",
+      "ar": 18000,
+      "regi": 20825,
+      "info": "S, M, L, XL, XXL, 3XL"
+    },
+    {
+      "nev": "Kötött sapka",
+      "cikkszam": "JCB1848",
+      "marka": "JCB",
+      "kategoria": "merch",
+      "kep": "jcb1848.jpg",
+      "ar": 2550,
+      "regi": 3281
+    },
+    {
+      "nev": "Bögre",
+      "cikkszam": "JCB2089",
+      "marka": "JCB",
+      "kategoria": "merch",
+      "kep": "jcb2089.jpg",
+      "ar": 3200,
+      "regi": 3806
+    },
+    {
+      "nev": "Gumicsizmatároló",
+      "cikkszam": "JCB3456",
+      "marka": "JCB",
+      "kategoria": "merch",
+      "kep": "jcb3456.jpg",
+      "ar": 4000,
+      "info": "Egy méret, fekete"
+    }
+  ],
+  "gepek": [
+    {
+      "nev": "TECNIS 3124",
+      "marka": "Tecnoma",
+      "leiras": "Vontatott permetezőgép bevezető áron.",
+      "kep": "tecnis-3124.jpg",
+      "ar_eur": 48990,
+      "ajandek": "400 liter ClinicUp glifozát, 100 hektár kezeléséhez",
+      "link": "https://www.ujdonsag.chemicalseed.hu/tecnoma.html"
+    },
+    {
+      "nev": "TECNIS 2 4524",
+      "marka": "Tecnoma",
+      "leiras": "Vontatott permetezőgép bevezető áron.",
+      "kep": "tecnis-4524.jpg",
+      "ar_eur": 78500,
+      "ajandek": "600 liter ClinicUp glifozát, 150 hektár kezeléséhez",
+      "link": "https://www.ujdonsag.chemicalseed.hu/tecnoma.html"
+    }
+  ]
+}
