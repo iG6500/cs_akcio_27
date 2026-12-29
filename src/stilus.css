@@ -31,7 +31,8 @@ h2{font:900 clamp(38px,3.9vw,60px)/.95 var(--xc);letter-spacing:-.01em}
 .kereso input{flex:1;min-width:0;border:0;background:none;height:46px;outline:0}.kereso:focus-within{outline:3px solid var(--amber)}
 .hivas{font-weight:700;text-decoration:none;white-space:nowrap}.hivas .i{margin-right:7px;color:var(--amber)}
 .kosar b,.sav span{background:var(--fekete);color:#fff;border-radius:20px;min-width:26px;padding:1px 8px;text-align:center;font-size:15px}
-.kosar.bumm b{animation:bumm .3s}@keyframes bumm{40%{transform:scale(1.35)}}
+.repulo{position:fixed;inset:0 auto auto 0;margin:0;padding:0;border:0;background:none;overflow:visible;object-fit:contain;offset-rotate:0deg;pointer-events:none;z-index:99;filter:drop-shadow(0 14px 14px rgb(0 0 0/.28))}
+.kosar.bumm b,.sav.bumm span{animation:bumm .3s}@keyframes bumm{40%{transform:scale(1.35)}}
 
 .hero{background:var(--ho);overflow:hidden}
 .hero .keret{display:grid;grid-template-columns:5fr 7fr;gap:32px;align-items:end}
