@@ -10,16 +10,19 @@ const tel = t => t.replace(/^\+36(\d\d)(\d{3})(\d{4})$/, '06 $1 $2 $3');
 function esemeny(nev) { if (!A.vazlat) window.goatcounter?.count?.({ path: `${A.honap}/${nev}`, title: nev, event: true }); }
 if (A.goatcounter && !A.vazlat) { const s = el('script', { async: true, src: 'https://gc.zgo.at/count.js' }); s.dataset.goatcounter = A.goatcounter; document.head.append(s); }
 
-/* Érvényesség és idősáv, magyar idő szerint. Vázlatban a hónap 12. napját mutatja. */
+/* Érvényesség és idősáv, magyar idő szerint. Vázlatban a hónap 12. napját mutatja; más nap: ?nap=25 */
 let lejart = false;
 {
-  const ma = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Budapest' }).format(new Date()), ho = A.vazlat ? A.honap : ma.slice(0, 7), nap = A.vazlat ? 12 : +ma.slice(8);
+  const proba = A.vazlat && +new URLSearchParams(location.search).get('nap');
+  const ma = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Budapest' }).format(new Date()), ho = A.vazlat ? A.honap : ma.slice(0, 7), nap = A.vazlat ? proba || 12 : +ma.slice(8);
+  const ido = $('#ido');
   if (ho === A.honap) {
     const m = A.napok - nap;
-    $('#hatravan').textContent = m ? `Még ${m} napig, a készlet erejéig` : 'Ma van az utolsó nap';
-    $('#idosav').style.setProperty('--arany', nap / A.napok * 100 + '%');
+    $('#teher').replaceChildren(...(m ? [el('b', { textContent: m }), el('span', { textContent: 'nap van hátra' })] : ['Utolsó nap']));
+    ido.style.setProperty('--arany', (nap - 1) / (A.napok - 1));
+    ido.querySelector('.rakodo').hidden = false; ido.classList.add('indul');
   } else if (ho > A.honap) {
-    lejart = true; $('#lejart').hidden = false; $('#hatravan').textContent = 'Ez az akció lezárult'; $('#idosav').style.setProperty('--arany', '100%');
+    lejart = true; $('#lejart').hidden = false; ido.hidden = true;
     $$('.leptet,.kosar').forEach(b => b.hidden = true);
   }
 }
@@ -159,7 +162,7 @@ urlap.onsubmit = async ev => {
   gomb.disabled = false; gomb.textContent = felirat;
   if (v?.result === 'success') { esemeny('ajanlatkeres'); kesz(); return; }
   esemeny('urlap-hiba');
-  // A Mailchimp a már listán lévő címet elutasíthatja: ilyenkor nem állítjuk, hogy megkaptuk.
+  // Hálózati vagy Mailchimp-hiba: nem állítjuk, hogy megkaptuk, és a lista megmarad.
   uzenet.textContent = 'Az összeállítás nem ment át. Próbáld újra, vagy hívj minket: ' + tel(A.tel);
 };
 

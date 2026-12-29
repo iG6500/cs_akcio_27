@@ -16,6 +16,15 @@ const IKON = {
 };
 const ikon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`;
 
+// Saját rajz: homlokrakodó oldalnézetben, tolólappal
+const kerek = x => `<g class="kerek"><circle cx="${x}" cy="67" r="16" fill="#2b2b2b" stroke="#8c8c87" stroke-width="2"/><circle cx="${x}" cy="67" r="12.5" fill="none" stroke="#8c8c87" stroke-width="3" stroke-dasharray="4 3.85"/><circle cx="${x}" cy="67" r="7" fill="#f7b119"/><path d="M${x} 61v12M${x - 6} 67h12" stroke="#0c0c0c" stroke-width="2"/></g>`;
+const RAKODO = `<svg viewBox="0 0 158 84" aria-hidden="true">
+<path d="M8 40h34l6 8h58l10 8v9H8z" fill="#f7b119"/><path d="M8 58h108v7H8z" fill="#8c8c87"/>
+<path d="M46 48V20q0-4 4-4h25q4 0 6 4l11 28z" fill="#0c0c0c" stroke="#f7b119" stroke-width="4" stroke-linejoin="round"/><path d="M52 22h22l9 21H52z" fill="#dfe6e8"/>
+<path d="M12 27l9-6 112 25-4 9z" fill="#f7b119" stroke="#0c0c0c" stroke-width="2"/><path d="M100 41l33 7 10 16-7 4-12-14-26-6z" fill="#d99a10" stroke="#0c0c0c" stroke-width="2"/>
+<path d="M136 56l10-38h8q-7 30 3 63h-19q5-12-2-25z" fill="#8c8c87"/>
+${kerek(30)}${kerek(98)}</svg>`;
+
 export function szotar(h, cfg, { vazlat = false, meret = {} } = {}) {
   const [ev, ho] = h.id.split('-').map(Number), nev = HO[ho - 1], jelzo = nagy(nev) + 'i';
   const napok = new Date(ev, ho, 0).getDate();
@@ -108,7 +117,7 @@ export function oldal(s) {
 <html lang="hu">
 <head>
 ${fej(s, cfg.cim + '/')}
-<meta name="theme-color" content="#0a1a3a">
+<meta name="theme-color" content="#0c0c0c">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="betuk/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="stilus.css">
@@ -133,10 +142,11 @@ ${s.vazlat ? '<p class="vazlat">Tervvázlat mintaadatokkal. Az árak és az érv
   </div>
   <div class="polc" aria-hidden="true">${s.h.hero.map(k => kep(s, k, '')).join('')}${s.max ? `<span class="matrica"><small>akár</small>−${s.max}%</span>` : ''}</div>
 </div></section>
-<section class="ido" aria-label="Érvényesség"><div class="keret">
-  <p id="hatravan">${nagy(s.vege)}, a készlet erejéig</p>
-  <div class="idosav" aria-hidden="true"><i id="idosav"></i></div>
-  <p class="vege">${nagy(s.nev)} ${s.napok}.</p>
+<section class="ido" id="ido" aria-label="Érvényesség"><div class="keret">
+  <p class="tabla"><b>${nagy(s.vege)}</b> <span>a készlet erejéig</span></p>
+  <div class="palya"><span class="nyom"></span>
+    <div class="rakodo" hidden>${RAKODO}<p class="teher" id="teher"></p></div>
+  </div>
 </div></section>
 
 <section class="termekek keret" id="termekek">
@@ -155,7 +165,7 @@ ${s.gepek.length ? `
 
 <section class="menete"><div class="keret">
   <h2>Így megy</h2>
-  <ol><li><h3>Összeállítod</h3><p>Hozzáadod, ami kell, és beállítod a darabszámot. Gép és alkatrész mehet együtt.</p></li><li><h3>Elküldöd</h3><p>Megadod az elérhetőséged és a hozzád közeli telephelyet. Az oldalon nem kell fizetned.</p></li><li><h3>Visszahívunk</h3><p>A telephely kollégája egyezteti veled, mit és mikorra tudunk szállítani.</p></li></ol>
+  <ol><li><h3>Összeállítod</h3><p>Hozzáadod, ami kell, és beállítod a darabszámot. Gép és alkatrész mehet együtt.</p></li><li><h3>Elküldöd</h3><p>Megadod az elérhetőséged és a hozzád közeli telephelyet. Most még nem fizetsz.</p></li><li><h3>Visszahívunk</h3><p>A telephely kollégája egyezteti veled a szállítást, a végleges árat és a fizetést.</p></li></ol>
 </div></section>
 <section class="telephelyek keret">
   <div class="cimsor"><h2>Hét telephely</h2><p>Hívd a hozzád legközelebbit, vagy vedd át ott, amit rendeltél.</p></div>
@@ -166,7 +176,7 @@ ${s.gepek.length ? `
   <h2>Gyakori kérdések</h2>
   <div>
     <details><summary>Meddig érvényesek az árak?</summary><p>${s.ev}. ${s.vege}, vagy amíg a készlet tart. A következő hónapban új kínálat kerül ugyanerre a címre.</p></details>
-    <details><summary>Megrendelésnek számít, ha elküldöm?</summary><p>Nem. Az összeállításod elküldése nem kötelez vásárlásra, és fizetni sem kell. Kollégánk visszahív, és telefonon véglegesítitek a rendelést.</p></details>
+    <details><summary>Megrendelésnek számít, ha elküldöm?</summary><p>Még nem. Kollégánk visszahív, és telefonon véglegesítitek a rendelést, a szállítást és a fizetés módját.</p></details>
     <details><summary>Bruttó vagy nettó árakat látok?</summary><p>Az árak nettó árak, az ÁFÁ-t nem tartalmazzák. A gépek ára euróban értendő.</p></details>
     <details><summary>Honnan tudom, hogy jó-e a gépemhez az alkatrész?</summary><p>Kollégánk a visszahíváskor egyezteti veled a géptípust és a cikkszámot, mielőtt megrendeled.</p></details>
   </div>
@@ -186,11 +196,11 @@ ${s.gepek.length ? `
     <h2 id="kCim">Összeállításom</h2>
     <ul id="kLista"></ul>
     <div class="ures" id="ures"><p>Még üres. Add hozzá, amire szükséged van, és egyben visszahívunk róla.</p><button type="button" class="gomb" data-bezar>Megnézem az akciókat</button></div>
-    <div class="lablec" id="osszeg"><dl id="osszesen"></dl><button type="button" class="gomb" id="tovabb">Visszahívást kérek</button><p>Fizetni nem kell. Visszahívunk, hogy mit és mikorra tudunk szállítani.</p></div>
+    <div class="lablec" id="osszeg"><dl id="osszesen"></dl><button type="button" class="gomb" id="tovabb">Visszahívást kérek</button><p>Most még nem fizetsz. Visszahívunk, és egyeztetjük a szállítást és a fizetést.</p></div>
   </div>
   <form class="lap" id="urlap" novalidate hidden>
     <button type="button" class="szoveggomb" id="vissza">Vissza az összeállításhoz</button>
-    <h2>Hova hívhatunk?</h2>
+    <h2>Add meg az elérhetőséged</h2>
     <p id="rovid"></p>
     <div class="mezok">
       <label>Vezetéknév<input name="LNAME" autocomplete="family-name" required></label>
@@ -202,7 +212,7 @@ ${s.gepek.length ? `
       <label class="szeles pipas"><input type="checkbox" name="gdpr" required><span>Elolvastam és elfogadom az <a href="${cfg.adatkezeles}" target="_blank" rel="noopener">adatkezelési tájékoztatót</a>.</span></label>
     </div>
     <p class="uzenet" id="uzenet" role="alert"></p>
-    <button type="submit" class="gomb">Elküldöm, hívjatok vissza</button>
+    <button type="submit" class="gomb">Elküldöm az összeállítást</button>
   </form>
   <div class="lap" id="siker" hidden tabindex="-1"><h2>Megkaptuk, visszahívunk</h2><p id="sikerSzoveg"></p><button type="button" class="gomb" data-bezar>Vissza az akciókhoz</button></div>
 </dialog>
@@ -218,11 +228,11 @@ export function megosztoKep(s, w, h, beagyaz) {
   const allo = h > w, f = (n, r) => `@font-face{font-family:C;font-weight:1 1000;src:url(${beagyaz(`betuk/sofia-sans-extra-condensed-${n}-wght-normal.woff2`)});unicode-range:${r}}`;
   const m = allo ? (w - 100) / Math.max(s.szo, 1.6) : (w - 84) / s.sor;
   return `<!DOCTYPE html><style>${f('latin', 'U+0-FF,U+2000-22FF')}${f('latin-ext', 'U+100-2FF')}
-*{margin:0;box-sizing:border-box}body{width:${w}px;height:${h}px;overflow:hidden;background:${s.szin};color:#0a1a3a;font:800 40px/1 C;position:relative}
+*{margin:0;box-sizing:border-box}body{width:${w}px;height:${h}px;overflow:hidden;background:${s.szin};color:#0c0c0c;font:800 40px/1 C;position:relative}
 h1{font:900 ${Math.min(m, allo ? 440 : 330)}px/.8 C;letter-spacing:-.02em;padding:${allo ? '70px 50px 0' : '50px 40px 0'};${allo ? '' : 'white-space:nowrap'}}
 .p{position:absolute;right:${allo ? 40 : 30}px;${allo ? 'left:40px;' : 'left:400px;'}bottom:${allo ? 160 : 30}px;height:${allo ? 520 : 330}px;display:flex;align-items:flex-end;justify-content:flex-end}
-.p img{height:var(--m);width:auto;margin-left:-3%;min-width:0;object-fit:contain;filter:drop-shadow(0 14px 12px rgba(10,26,58,.28))}
-.b{position:absolute;left:0;bottom:0;background:#0a1a3a;color:#fff;${allo ? 'width:100%;height:130px;padding:0 50px;display:flex;align-items:center;justify-content:space-between;font-size:54px' : 'width:370px;height:236px;padding:36px 40px;font-size:46px;border-top-right-radius:28px'}}
+.p img{height:var(--m);width:auto;margin-left:-3%;min-width:0;object-fit:contain;filter:drop-shadow(0 14px 12px rgba(0,0,0,.28))}
+.b{position:absolute;left:0;bottom:0;background:#0c0c0c;color:#fff;${allo ? 'width:100%;height:130px;padding:0 50px;display:flex;align-items:center;justify-content:space-between;font-size:54px' : 'width:370px;height:236px;padding:36px 40px;font-size:46px;border-top-right-radius:28px'}}
 .b img{width:${allo ? 230 : 210}px;display:block;${allo ? '' : 'margin-bottom:34px'}}
 .x{position:absolute;${allo ? 'right:60px;top:705px' : 'left:44px;top:300px'};background:#d6202b;color:#fff;font-size:${allo ? 150 : 72}px;font-weight:900;padding:.06em .18em .1em;border-radius:.12em;transform:rotate(-4deg)}.x small{font-size:.45em;font-weight:800}</style>
 <h1>${s.jelzo}${allo ? '<br>' : ' '}akció</h1>
