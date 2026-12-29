@@ -27,6 +27,10 @@ A posztkép (1080×1350) itt lesz: `…/og/2027-02-poszt.jpg`.
 A `hero` 3–4 képnevet vár, az első lesz a legnagyobb. A nyitókép alapból a cég sárgája; egy-egy hónapban a `"szin": "#…"` felülírja.
 Ha egy kép belsejében fehér folt marad (például tömlőhurokban), vedd fel az `atlatszo_belso` listára.
 
+## Telephelyek
+
+A `beallitasok.json` `telephelyek` listájában vannak. A `lat` és `lon` a térképpont helye, a `felirat` a név iránya (`jobb`, `bal`, `fent`). Amelyiknél nincs `"urlapon": true`, azt az űrlap nem kínálja fel.
+
 ## Linkek
 
 | Cím | Mire |

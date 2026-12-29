@@ -112,11 +112,25 @@ h1{font:900 clamp(90px,11.6vw,178px)/.79 var(--xc);letter-spacing:-.02em}h1 span
 .menete li::before{content:counter(l);grid-row:span 2;font:900 64px/.8 var(--xc);color:var(--fekete);background:linear-gradient(var(--amber),var(--amber)) 0 100%/100% 8px no-repeat;padding-bottom:16px;height:fit-content}
 .menete h3{font-size:20px;font-weight:750}.menete p{max-width:26em}
 
-.telephelyek{padding-block:72px}
-.telephelyek ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:28px 22px}
-.telephelyek h3{font:850 30px/1.05 var(--xc)}
-.telephelyek li a{display:block;width:fit-content;text-decoration:none}.telephelyek li a:hover{text-decoration:underline}
-.telephelyek li a[href^=tel]{font-weight:750;font-size:19px}.telephelyek li a[href^=mailto]{color:var(--szurke);font-size:16px}
+.telephelyek{background:var(--amber);padding-block:64px}
+.telephelyek :focus-visible{outline-color:#000}
+.telephelyek .keret{display:grid;grid-template-columns:minmax(0,2fr) minmax(330px,1fr);gap:20px 56px;align-items:center}
+#tavolsag{font-size:20px;margin-top:8px;min-height:1.5em}
+#terkep{display:block;width:100%;height:auto;margin-top:14px;cursor:crosshair;touch-action:manipulation;overflow:visible}
+.orszag{fill:#1c1c1b;stroke:var(--fekete);stroke-width:7;stroke-linejoin:round}
+.hely text{fill:#fff;font:850 38px/1 var(--xc);paint-order:stroke;stroke:#111;stroke-width:9px;stroke-linejoin:round;letter-spacing:.01em}
+.pont{fill:var(--amber);stroke:#111;stroke-width:5;transition:r .2s}.gyuru{fill:none;stroke:var(--amber);stroke-width:4;opacity:0}
+.hely.aktiv text{fill:var(--amber)}.hely.aktiv .pont{r:16px}.hely.aktiv .gyuru{opacity:1;animation:gyuru .5s ease-out}
+@keyframes gyuru{from{r:60px;opacity:0}}
+#ut{fill:none;stroke:#fff;stroke-width:6;stroke-dasharray:3 13;stroke-linecap:round}
+#itt circle{fill:#fff;stroke:#111;stroke-width:4}#itt circle+circle{fill:#111}
+.telephelyek li{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:14px;border-top:2px solid rgb(0 0 0/.18)}
+.telephelyek li:first-child{border-top-color:transparent}
+.telephelyek h3 button{font:850 32px/1 var(--xc);min-height:52px;width:100%;text-align:left}.telephelyek h3 button:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.15em}
+.szam{font-weight:750;font-size:18px;text-decoration:none;white-space:nowrap;padding:10px 0}.szam:hover{text-decoration:underline}
+.tobb{grid-column:1/-1;display:none;padding-bottom:16px}.tobb .gomb{width:100%;margin-top:12px;background:var(--fekete);color:#fff}.tobb .gomb:hover{background:var(--fekete2)}
+.telephelyek li.aktiv{background:#fff;border-color:transparent;border-radius:10px;padding:4px 18px;margin-inline:-18px}.telephelyek li.aktiv+li{border-top-color:transparent}
+.aktiv .tobb{display:block}
 .kerdesek{border-top:1px solid var(--vonal);padding-block:64px}.kerdesek .keret{display:grid;grid-template-columns:2fr 3fr;gap:20px 40px}
 summary{font-weight:700;font-size:19px;padding:12px 0;cursor:pointer}details p{max-width:38em;padding:0 0 14px 20px}
 footer{background:var(--fekete);color:#bdbdb8;font-size:15px;padding-block:28px}footer .keret{display:flex;flex-wrap:wrap;gap:10px 40px;justify-content:space-between}footer a{margin-right:16px;color:#fff}
@@ -162,7 +176,9 @@ dl{display:grid;grid-template-columns:1fr auto;gap:2px 16px;margin-bottom:14px}d
   .palya{--gep:220px;height:72px}.rakodo svg{width:133px;height:70px}.teher{height:48px;gap:5px;font-size:13px}.teher b{font-size:42px}
   .termekek{padding-block:36px 64px}.szurok{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(var(--szel)*-1);padding:4px var(--szel);scrollbar-width:none}
   .racs{grid-template-columns:1fr 1fr;gap:32px 12px}.termek{grid-column:auto}.kiemelt{grid-column:1/-1}.kiemelt .kep{aspect-ratio:16/10;background:var(--amber)}.kiemelt .nyit .kep img{inset:8%;width:84%;height:84%}.kiemelt .nev{font-size:20px}.kiemelt .ar b{font-size:50px}.kiemelt .szazalek{font-size:46px}.nev{font-size:16px;overflow-wrap:anywhere;hyphens:auto}.ar b{font-size:33px}.szamlalo{min-width:0}
-  .gepek .keret,.menete ol,.kerdesek .keret,#rTest{grid-template-columns:1fr}.gepek .keret{row-gap:44px}.gepek .cimsor{margin:0}
+  .gepek .keret,.menete ol,.kerdesek .keret,.telephelyek .keret,#rTest{grid-template-columns:minmax(0,1fr)}.telephelyek{padding-block:44px}.hely text{font-size:46px}.hely .pont{r:15px}.hely.aktiv .pont{r:18px}.hely .gyuru{r:28px}#tavolsag{font-size:18px;min-height:3em}
+  .telephelyek ul{display:flex;flex-direction:column}.telephelyek li.elore{order:-1}
+  .telephelyek li.aktiv{padding-inline:14px;margin-inline:-14px}.gepek .keret{row-gap:44px}.gepek .cimsor{margin:0}
   #rTest>.kep{min-height:0;height:210px}#rTest .kep img{max-height:150px}.rSzoveg{padding:22px}
   .sav{position:fixed;z-index:6;inset:auto 12px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;background:var(--amber);border-radius:10px;padding:0 18px;min-height:56px;font-weight:650;box-shadow:0 8px 26px rgb(0 0 0/.35)}
   .sav b{font-weight:800}.sav span{background:none;color:inherit;font-size:17px;padding:0}

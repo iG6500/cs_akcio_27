@@ -48,43 +48,64 @@
   },
   "telephelyek": [
     {
-      "nev": "Debrecen"
+      "nev": "Debrecen",
+      "lat": 47.53,
+      "lon": 21.63,
+      "felirat": "fent"
     },
     {
       "nev": "Újhartyán",
       "telefon": "+36305723319",
       "email": "rendeles@chemicalseed.hu",
-      "urlapon": true
+      "urlapon": true,
+      "lat": 47.22,
+      "lon": 19.39,
+      "felirat": "jobb"
     },
     {
       "nev": "Békés",
       "telefon": "+36302377403",
       "email": "rendelesbekes@chemicalseed.hu",
-      "urlapon": true
+      "urlapon": true,
+      "lat": 46.77,
+      "lon": 21.13,
+      "felirat": "jobb"
     },
     {
       "nev": "Jászfényszaru",
       "telefon": "+36303732826",
       "email": "rendelesjasz@chemicalseed.hu",
-      "urlapon": true
+      "urlapon": true,
+      "lat": 47.57,
+      "lon": 19.72,
+      "felirat": "jobb"
     },
     {
       "nev": "Kaba",
       "telefon": "+36303732631",
       "email": "rendeleskaba@chemicalseed.hu",
-      "urlapon": true
+      "urlapon": true,
+      "lat": 47.35,
+      "lon": 21.28,
+      "felirat": "bal"
     },
     {
       "nev": "Kaposvár",
       "telefon": "+36303731482",
       "email": "rendeleskaposvar@chemicalseed.hu",
-      "urlapon": true
+      "urlapon": true,
+      "lat": 46.36,
+      "lon": 17.79,
+      "felirat": "jobb"
     },
     {
       "nev": "Pápa",
       "telefon": "+36307108904",
       "email": "rendelespapa@chemicalseed.hu",
-      "urlapon": true
+      "urlapon": true,
+      "lat": 47.33,
+      "lon": 17.47,
+      "felirat": "jobb"
     }
   ],
   "atlatszo_belso": [

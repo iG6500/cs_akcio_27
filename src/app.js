@@ -116,6 +116,32 @@ function nyit(id) {
 $$('[data-nyit]').forEach(b => b.onclick = () => nyit(b.dataset.nyit));
 $('#reszlet').onclose = () => $('#rTest').replaceChildren();
 
+/* Telephelyek: bökésre a legközelebbit választja. A hely csak a böngészőben marad, sehová nem küldjük. */
+let hivo = '';
+const V = A.vetulet, xy = (lat, lon) => [(lon - V.x0) * V.kx, (V.y0 - lat) * V.ky];
+function km(la1, lo1, la2, lo2) { const r = Math.PI / 180, a = Math.sin((la2 - la1) * r / 2) ** 2 + Math.cos(la1 * r) * Math.cos(la2 * r) * Math.sin((lo2 - lo1) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(a)); }
+function telephely(nev, honnan) {
+  $$('.hely').forEach(g => g.classList.toggle('aktiv', g.dataset.hely === nev));
+  $$('[data-sor-hely]').forEach(l => { const be = l.dataset.sorHely === nev; l.classList.toggle('aktiv', be); l.classList.toggle('elore', be && !!honnan); l.querySelector('[data-valaszt]').setAttribute('aria-pressed', be); });
+  $('#itt').toggleAttribute('hidden', !honnan); $('#ut').setAttribute('d', '');
+  if (honnan) {
+    const [x, y] = xy(...honnan), p = A.pontok.find(p => p[0] === nev), [a, b] = xy(p[1], p[2]), t = Math.round(km(...honnan, p[1], p[2]));
+    $('#itt').setAttribute('transform', `translate(${x} ${y})`);
+    $('#ut').setAttribute('d', `M${x} ${y}Q${(x + a) / 2} ${(y + b) / 2 - Math.hypot(x - a, y - b) * .22} ${a} ${b}`);
+    $('#tavolsag').textContent = t < 5 ? `${nev} itt van a közeledben.` : `${nev} van hozzád a legközelebb, légvonalban kb. ${t} km.`;
+  } else $('#tavolsag').textContent = 'Megmutatjuk a hozzád legközelebbi telephelyet.';
+  esemeny('telephely-' + sima(nev));
+}
+$('#terkep').onclick = ev => {
+  const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform($('#terkep').getScreenCTM().inverse()), itt = [V.y0 - p.y / V.ky, V.x0 + p.x / V.kx];
+  telephely([...A.pontok].sort((a, b) => km(...itt, a[1], a[2]) - km(...itt, b[1], b[2]))[0][0], itt);
+};
+$$('[data-valaszt]').forEach(b => b.onclick = () => telephely(b.dataset.valaszt));
+$$('[data-hivjon]').forEach(b => b.onclick = () => {
+  hivo = b.dataset.hivjon; $('#urlap').elements.telephely.value = hivo;
+  $$('[data-hivjon]').forEach(x => x.textContent = x === b ? 'Beállítva, innen hívunk vissza' : 'Ez a telephely hívjon vissza');
+});
+
 /* Összeállítás panel: tételek, adatok, visszaigazolás */
 const urlap = $('#urlap'), uzenet = $('#uzenet'), lapok = ['#lap1', '#urlap', '#siker'];
 const lap = n => { lapok.forEach((l, i) => $(l).hidden = i !== n); $('#kosar').scrollTop = 0; };
@@ -150,7 +176,7 @@ urlap.onsubmit = async ev => {
   const kesz = () => {
     const szam = A.helyek[hely] || A.tel, a = el('a', { href: 'tel:' + szam, textContent: tel(szam) });
     $('#sikerSzoveg').replaceChildren(`Kollégánk hív${A.helyek[hely] ? ` (${hely})` : ''}, és egyezteti veled, mit és mikorra tudunk szállítani. Ha sürgős: `, a);
-    kosar = {}; frissit(); urlap.reset(); lap(2); $('#siker').focus();
+    kosar = {}; frissit(); urlap.reset(); f.telephely.value = hivo; lap(2); $('#siker').focus();
   };
   if (A.vazlat) { kesz(); $('#sikerSzoveg').append(' (Tervvázlat: valójában nem küldtünk adatot.)'); return; }
   const kat = [...new Set(Object.keys(kosar).map(i => A.kat[T.get(i).kat]))];

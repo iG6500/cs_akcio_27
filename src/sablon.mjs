@@ -1,3 +1,5 @@
+import { terkep, VETULET } from './terkep.mjs';
+
 const HO = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
 const nagy = s => s[0].toUpperCase() + s.slice(1);
 const e = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -130,7 +132,7 @@ const gep = s => g => `<article class="gep">
 export function oldal(s) {
   const { cfg } = s, kat = Object.entries(cfg.kategoriak).map(([k, v]) => [k, v.nev, s.termekek.filter(t => t.kategoria === k).length]).filter(x => x[2]);
   const kliens = {
-    honap: s.h.id, napok: s.napok, nev: s.nev, vazlat: s.vazlat, goatcounter: cfg.goatcounter, mc: cfg.mailchimp, tel: cfg.telefon.alkatresz, helyek: Object.fromEntries(cfg.telephelyek.filter(t => t.telefon).map(t => [t.nev, t.telefon])),
+    honap: s.h.id, napok: s.napok, nev: s.nev, vazlat: s.vazlat, goatcounter: cfg.goatcounter, mc: cfg.mailchimp, tel: cfg.telefon.alkatresz, vetulet: VETULET, pontok: cfg.telephelyek.map(t => [t.nev, t.lat, t.lon]), helyek: Object.fromEntries(cfg.telephelyek.filter(t => t.telefon).map(t => [t.nev, t.telefon])),
     kat: Object.fromEntries(Object.entries(cfg.kategoriak).map(([k, v]) => [k, v.mailchimp])),
     termekek: [...s.termekek.map(t => ({ id: t.id, nev: `${t.marka} ${t.nev}`.trim(), sku: t.cikkszam, kat: t.kategoria, kep: kepUt(t.kep), info: t.info, ar: t.ar, regi: t.regi, menny: t.mennyisegi, szazalek: t.szazalek, kiemelt: t.kiemelt, feltetel: t.feltetel, ajandek: t.ajandek && { nev: t.ajandek.nev, kep: kepUt(t.ajandek.kep) } })),
       ...s.gepek.map(g => ({ id: g.id, nev: `${g.marka} ${g.nev}`, sku: 'gép', kat: 'gep', kep: kepUt(g.kep), eur: g.ar_eur, ajandek: g.ajandek && { nev: g.ajandek } }))],
@@ -189,10 +191,18 @@ ${s.gepek.length ? `
   <h2>Így megy</h2>
   <ol><li><h3>Összeállítod</h3><p>Hozzáadod, ami kell, és beállítod a darabszámot. Gép és alkatrész mehet együtt.</p></li><li><h3>Elküldöd</h3><p>Megadod az elérhetőséged és a hozzád közeli telephelyet. Most még nem fizetsz.</p></li><li><h3>Visszahívunk</h3><p>A telephely kollégája egyezteti veled a szállítást, a végleges árat és a fizetést.</p></li></ol>
 </div></section>
-<section class="telephelyek keret">
-  <div class="cimsor"><h2>Hét telephely</h2><p>Hívd a hozzád legközelebbit, vagy vedd át ott, amit rendeltél.</p></div>
-  <ul>${cfg.telephelyek.map(t => `<li><h3>${t.nev}</h3>${t.telefon ? `<a href="tel:${t.telefon}" data-hivas="${slug(t.nev)}">${tel(t.telefon)}</a><a href="mailto:${t.email}">${t.email}</a>` : ''}</li>`).join('')}</ul>
-</section>
+<section class="telephelyek"><div class="keret">
+  <div class="terkepes">
+    <h2>Hol vagy? Bökj a térképre</h2>
+    <p id="tavolsag" role="status">Megmutatjuk a hozzád legközelebbi telephelyet.</p>
+    ${terkep(cfg.telephelyek)}
+  </div>
+  <ul>${cfg.telephelyek.map(t => `<li data-sor-hely="${t.nev}">
+    <h3><button type="button" data-valaszt="${t.nev}" aria-pressed="false">${t.nev}</button></h3>
+    ${t.telefon ? `<a class="szam" href="tel:${t.telefon}" data-hivas="${slug(t.nev)}">${tel(t.telefon)}</a>` : ''}
+    <div class="tobb">${t.email ? `<a href="mailto:${t.email}">${t.email}</a>` : ''}${t.urlapon ? `<button type="button" class="gomb" data-hivjon="${t.nev}">Ez a telephely hívjon vissza</button>` : `<p>Alkatrész: <a href="tel:${cfg.telefon.alkatresz}" data-hivas="${slug(t.nev)}">${tel(cfg.telefon.alkatresz)}</a></p>`}</div>
+  </li>`).join('')}</ul>
+</div></section>
 
 <section class="kerdesek"><div class="keret">
   <h2>Gyakori kérdések</h2>
