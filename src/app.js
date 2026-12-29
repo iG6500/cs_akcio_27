@@ -37,12 +37,31 @@ const darab = () => Object.values(kosar).reduce((a, b) => a + b, 0);
 function allit(id, n) {
   const uj = !kosar[id] && n > 0;
   if (n > 0) kosar[id] = Math.min(99, n); else delete kosar[id];
-  if (uj) { esemeny('hozzaad-' + id); const k = $('.kosar'); k.classList.remove('bumm'); void k.offsetWidth; k.classList.add('bumm'); }
+  if (uj) esemeny('hozzaad-' + id);
   frissit();
+}
+/* Hozzáadáskor a termék képe ívben a kosárba repül. A jelvény száma csak érkezéskor nő. */
+let uton = 0;
+function jelveny() { const n = darab() - uton; $('#db').hidden = n < 1; $('#db').textContent = n; }
+function repul(d) {
+  const kep = d?.closest('li,article,#reszlet')?.querySelector('img'), cel = [$('.kosar'), $('#sav')].find(x => x.offsetWidth);
+  const bumm = () => { cel?.classList.remove('bumm'); void cel?.offsetWidth; cel?.classList.add('bumm'); };
+  if (!kep || !cel || !CSS.supports('offset-path', 'path("M0 0")') || matchMedia('(prefers-reduced-motion:reduce)').matches) return bumm();
+  const a = kep.getBoundingClientRect(), c = (cel.querySelector('svg') || cel).getBoundingClientRect(), m = Math.min(a.width, a.height, 260);
+  const x = a.left + a.width / 2, y = a.top + a.height / 2, X = c.left + c.width / 2, Y = c.top + c.height / 2, dx = X - x, dy = Y - y, tav = Math.hypot(dx, dy);
+  // Lefelé (telefon) feldobja, felfelé (fejléc) oldalra kihajló ívet ír le
+  const [px, py] = dy > 0 ? [x + dx / 2, y - 170] : [x + dx / 2 + Math.sign(dx || 1) * dy * .4, Math.max(Y, y + dy / 2 - Math.abs(dx) * .4)]; // a kosárnál feljebb nem megy, így nem fut ki a képből
+  const r = el('img', { className: 'repulo', src: kep.src, alt: '', popover: 'manual' });
+  r.style.cssText = `width:${m}px;height:${m}px;offset-path:path("M${x} ${y}Q${px} ${py} ${X} ${Y}")`;
+  document.body.append(r); r.showPopover?.(); // a felső rétegben a termékablak fölött is látszik
+  uton++; jelveny();
+  const kesz = () => { if (!r.isConnected) return; r.remove(); uton--; jelveny(); bumm(); };
+  r.animate([{ offsetDistance: '0%', transform: 'scale(1)' }, { transform: 'scale(.8) rotate(-8deg)', offset: .35 }, { offsetDistance: '100%', transform: `scale(${30 / m}) rotate(12deg)` }],
+    { duration: Math.min(950, 600 + tav * .3), easing: 'cubic-bezier(.45,.05,.6,.95)', fill: 'forwards' }).finished.then(kesz, kesz);
 }
 function szamlalo(id) {
   const n = kosar[id], nev = T.get(id).nev;
-  const g = (i, d, cimke) => { const b = el('button', { type: 'button', onclick: ev => { const hol = ev.currentTarget.closest('[data-leptet],li')?.dataset, d2 = d > 0 ? '+' : '-'; allit(id, kosar[id] + d); fokusz(hol, id, d2); } }, ikon(i)); b.setAttribute('aria-label', cimke + nev); b.dataset.d = d > 0 ? '+' : '-'; return b; };
+  const g = (i, d, cimke) => { const b = el('button', { type: 'button', onclick: ev => { const hol = ev.currentTarget.closest('[data-leptet],li')?.dataset, d2 = d > 0 ? '+' : '-'; const lep = ev.currentTarget.closest('[data-leptet]'), volt = kosar[id]; allit(id, volt + d); if (d > 0 && kosar[id] > volt) repul(lep); fokusz(hol, id, d2); } }, ikon(i)); b.setAttribute('aria-label', cimke + nev); b.dataset.d = d > 0 ? '+' : '-'; return b; };
   const s = el('b', { textContent: n + ' db' }); s.setAttribute('aria-live', 'polite');
   return el('div', { className: 'szamlalo' }, g(1, -1, 'Eggyel kevesebb: '), s, g(0, 1, 'Eggyel több: '));
 }
@@ -54,7 +73,7 @@ function frissit() {
   $$('[data-leptet]').forEach(d => {
     const id = d.dataset.leptet;
     if (kosar[id]) d.replaceChildren(szamlalo(id));
-    else { const b = el('button', { type: 'button', className: 'gomb', textContent: 'Hozzáadom', onclick: () => { allit(id, 1); d.querySelector('[data-d="+"]').focus(); } }); b.setAttribute('aria-label', 'Hozzáadom: ' + T.get(id).nev); d.replaceChildren(b); }
+    else { const b = el('button', { type: 'button', className: 'gomb', textContent: 'Hozzáadom', onclick: () => { allit(id, 1); repul(d); d.querySelector('[data-d="+"]').focus({ preventScroll: true }); } }); b.setAttribute('aria-label', 'Hozzáadom: ' + T.get(id).nev); d.replaceChildren(b); }
   });
   let ossz = 0, sporol = 0, kerdeses = 0, eur = 0;
   const sorok = Object.entries(kosar).map(([id, n]) => {
@@ -70,8 +89,8 @@ function frissit() {
   const sor = (a, b, fo = '') => [el('dt', { className: fo, textContent: a }), el('dd', { className: fo, textContent: b })];
   $('#osszesen').replaceChildren(...[sporol && sor('Megtakarítás a listaárhoz képest', ft(sporol)), kerdeses && sor('Árat kérsz rá', kerdeses + ' tétel'), eur && sor('Gépek, nettó', szam(eur) + ' EUR-tól', ossz ? '' : 'fo'), (ossz || !eur) && sor('Nettó összesen', ossz ? ft(ossz) : 'telefonon', 'fo')].filter(Boolean).flat());
   const db = darab();
-  $('#ures').hidden = !!db; $('#osszeg').hidden = !db; $('#sav').hidden = !db; $('#db').hidden = !db;
-  $('#db').textContent = db; $('#savDb').textContent = `${db} db${ossz ? ', ' + ft(ossz) : ''}`;
+  $('#ures').hidden = !!db; $('#osszeg').hidden = !db; $('#sav').hidden = !db; jelveny();
+  $('#savDb').textContent = `${db} db${ossz ? ', ' + ft(ossz) : ''}`;
   $('#rovid').textContent = `${db} db termék${ossz ? `, nettó ${ft(ossz)}` : ''}${eur ? `, gép: ${szam(eur)} EUR-tól` : ''}`;
 }
 
