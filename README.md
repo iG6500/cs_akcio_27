@@ -51,6 +51,6 @@ Az előnézet nem indexelhető, és az űrlapja nem küld adatot.
 
 ## Élesítés
 
-A `.github/workflows/oldal.yml` a `main` ág minden módosításakor és naponta 9 óra után újraépíti az oldalt. Hibás ár, hiányzó kép vagy vázlat esetén leáll, és a régi oldal marad kint.
+A `.github/workflows/oldal.yml` a `main` ág minden módosításakor és naponta 9 óra után újraépíti az oldalt. Hibás ár vagy hiányzó kép esetén leáll, és a régi oldal marad kint. Az első kész hónapig a vázlat látszik „Tervvázlat” jelzéssel, a keresőktől elrejtve.
 
 Egyszeri beállítás: Settings → Pages → Source: GitHub Actions, majd a saját domain átvétele a `cs_advent` repóból.
