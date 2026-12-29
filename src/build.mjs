@@ -33,6 +33,7 @@ for (const t of akt.termekek) {
   if (skuk.has(t.cikkszam)) hiba(`${n}: kétszer szerepel a cikkszám (${t.cikkszam})`); skuk.add(t.cikkszam);
   if (!cfg.kategoriak[t.kategoria]) hiba(`${n}: ismeretlen kategória (${t.kategoria})`);
   for (const k of ['ar', 'regi']) if (t[k] !== undefined && !Number.isInteger(t[k])) hiba(`${n}: a(z) "${k}" egész szám legyen, pontok és Ft nélkül`);
+  if (t.mennyisegi && !(t.mennyisegi.db > 1 && t.mennyisegi.ar < t.ar)) hiba(`${n}: a mennyiségi ár legyen kisebb az akciósnál, a db pedig legalább 2`);
   if (t.regi && !(t.ar < t.regi)) hiba(`${n}: a régi ár nem magasabb az akciósnál`);
 }
 const kepek = [...new Set([...akt.termekek.flatMap(t => [t.kep, t.ajandek?.kep]), ...akt.gepek.map(g => g.kep), ...akt.hero].filter(Boolean))];

@@ -2,77 +2,123 @@ const A = JSON.parse(document.getElementById('adat').textContent);
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const T = new Map(A.termekek.map(t => [t.id, t]));
 const el = (tag, o = {}, ...gy) => { const n = Object.assign(document.createElement(tag), o); n.append(...gy.filter(Boolean)); return n; };
+const szam = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0'), ft = n => szam(n) + '\u00a0Ft';
+const IK = [...$('#ikonok').content.children], ikon = i => IK[i].cloneNode(true); // 0 plusz, 1 mínusz, 2 x
+const tel = t => t.replace(/^\+36(\d\d)(\d{3})(\d{4})$/, '06 $1 $2 $3');
 
 /* Mérés: minden esemény a hónappal kezdődik, így egy statisztikában hasonlíthatók a hónapok. */
 function esemeny(nev) { if (!A.vazlat) window.goatcounter?.count?.({ path: `${A.honap}/${nev}`, title: nev, event: true }); }
 if (A.goatcounter && !A.vazlat) { const s = el('script', { async: true, src: 'https://gc.zgo.at/count.js' }); s.dataset.goatcounter = A.goatcounter; document.head.append(s); }
 
-/* Érvényesség, magyar idő szerint */
+/* Érvényesség és idősáv, magyar idő szerint. Vázlatban a hónap 12. napját mutatja. */
 let lejart = false;
 {
-  const ma = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Budapest' }).format(new Date()), ho = ma.slice(0, 7), nap = +ma.slice(8);
+  const ma = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Budapest' }).format(new Date()), ho = A.vazlat ? A.honap : ma.slice(0, 7), nap = A.vazlat ? 12 : +ma.slice(8);
   if (ho === A.honap) {
     const m = A.napok - nap;
-    $('#hatravan').textContent = m ? `Még ${m} nap, a készlet erejéig` : 'Ma van az utolsó nap';
-    $$('.naptar li').forEach((l, i) => l.classList.add(i + 1 < nap ? 'elmult' : i + 1 === nap ? 'ma' : 'jon'));
-  } else if (ho > A.honap && !A.vazlat) { lejart = true; $('#lejart').hidden = false; $('#hatravan').textContent = 'Ez az akció lezárult'; $$('.listara,[data-ker]').forEach(b => b.hidden = true); }
+    $('#hatravan').textContent = m ? `Még ${m} napig, a készlet erejéig` : 'Ma van az utolsó nap';
+    $('#idosav').style.setProperty('--arany', nap / A.napok * 100 + '%');
+  } else if (ho > A.honap) {
+    lejart = true; $('#lejart').hidden = false; $('#hatravan').textContent = 'Ez az akció lezárult'; $('#idosav').style.setProperty('--arany', '100%');
+    $$('.leptet,.kosar').forEach(b => b.hidden = true);
+  }
 }
 
-/* Szűrő */
-$$('[data-szuro]').forEach(b => b.onclick = () => {
-  const k = b.dataset.szuro; esemeny('szuro-' + (k || 'mind'));
-  $$('[data-szuro]').forEach(x => x.setAttribute('aria-pressed', x === b));
-  $$('.termek').forEach(t => t.hidden = !!k && t.dataset.kat !== k);
-});
+/* Összeállítás: { azonosító: darab }, hónapon belül megmarad a böngészőben */
+const kulcs = 'cs-osszeallitas-' + A.honap;
+let kosar = {};
+try { for (const [i, n] of Object.entries(JSON.parse(localStorage.getItem(kulcs)) || {})) if (T.has(i) && n > 0 && !lejart) kosar[i] = Math.min(99, n | 0); } catch {}
+const egysegar = (t, n) => t.menny && n >= t.menny.db ? t.menny.ar : t.ar;
+const darab = () => Object.values(kosar).reduce((a, b) => a + b, 0);
 
-/* Lista: hónapon belül megmarad a böngészőben */
-const kulcs = 'cs-lista-' + A.honap;
-let lista = [];
-try { lista = JSON.parse(localStorage.getItem(kulcs) || '[]').filter(i => T.has(i)); } catch {}
-if (lejart) lista = [];
-function frissit() {
-  try { localStorage.setItem(kulcs, JSON.stringify(lista)); } catch {}
-  $$('[data-lista]').forEach(b => b.setAttribute('aria-pressed', lista.includes(b.dataset.lista)));
-  $('#sav').hidden = !lista.length; $('#savDb').textContent = `${lista.length} tétel`;
-}
-function valt(id, be = !lista.includes(id)) {
-  lista = lista.filter(x => x !== id); if (be) { lista.push(id); esemeny('listara-' + id); }
+function allit(id, n) {
+  const uj = !kosar[id] && n > 0;
+  if (n > 0) kosar[id] = Math.min(99, n); else delete kosar[id];
+  if (uj) { esemeny('hozzaad-' + id); const k = $('.kosar'); k.classList.remove('bumm'); void k.offsetWidth; k.classList.add('bumm'); }
   frissit();
 }
-$$('[data-lista]').forEach(b => b.onclick = () => valt(b.dataset.lista));
-$('#savTorol').onclick = () => { lista = []; frissit(); };
+function szamlalo(id) {
+  const n = kosar[id], nev = T.get(id).nev;
+  const g = (i, d, cimke) => { const b = el('button', { type: 'button', onclick: ev => { const hol = ev.currentTarget.closest('[data-leptet],li')?.dataset, d2 = d > 0 ? '+' : '-'; allit(id, kosar[id] + d); fokusz(hol, id, d2); } }, ikon(i)); b.setAttribute('aria-label', cimke + nev); b.dataset.d = d > 0 ? '+' : '-'; return b; };
+  const s = el('b', { textContent: n + ' db' }); s.setAttribute('aria-live', 'polite');
+  return el('div', { className: 'szamlalo' }, g(1, -1, 'Eggyel kevesebb: '), s, g(0, 1, 'Eggyel több: '));
+}
+// Az újrarajzolás után a billentyűzet-fókusz ugyanazon a gombon marad
+function fokusz(hol, id, d) { const gyoker = hol?.sor ? $(`#kLista [data-sor="${id}"]`) : [...$$(`[data-leptet="${id}"]`)].at($('#reszlet').open ? -1 : 0); (gyoker?.querySelector(`[data-d="${d}"]`) || gyoker?.querySelector('button') || $('#kosar[open] .bezar'))?.focus(); }
+
+function frissit() {
+  try { localStorage.setItem(kulcs, JSON.stringify(kosar)); } catch {}
+  $$('[data-leptet]').forEach(d => {
+    const id = d.dataset.leptet;
+    if (kosar[id]) d.replaceChildren(szamlalo(id));
+    else { const b = el('button', { type: 'button', className: 'gomb', textContent: 'Hozzáadom', onclick: () => { allit(id, 1); d.querySelector('[data-d="+"]').focus(); } }); b.setAttribute('aria-label', 'Hozzáadom: ' + T.get(id).nev); d.replaceChildren(b); }
+  });
+  let ossz = 0, sporol = 0, kerdeses = 0, eur = 0;
+  const sorok = Object.entries(kosar).map(([id, n]) => {
+    const t = T.get(id), ar = egysegar(t, n);
+    if (t.eur) eur += t.eur * n; else if (ar) { ossz += ar * n; if (t.regi) sporol += (t.regi - ar) * n; } else kerdeses++;
+    const le = el('button', { type: 'button', className: 'le', onclick: () => { allit(id, 0); $('#kosar .bezar').focus(); } }, ikon(2)); le.setAttribute('aria-label', 'Törlöm: ' + t.nev);
+    const li = el('li', {}, el('img', { src: t.kep, alt: '' }),
+      el('strong', { textContent: t.nev }, el('small', { textContent: t.eur ? szam(t.eur) + ' EUR-tól' : ar ? ft(ar) + '/db' + (ar !== t.ar ? ' mennyiségi áron' : '') : 'Az árat telefonon mondjuk' }), t.ajandek && el('small', { textContent: 'Ajándék: ' + t.ajandek.nev })),
+      le, szamlalo(id), el('span', { className: 'reszossz', textContent: t.eur ? szam(t.eur * n) + ' EUR' : ar ? ft(ar * n) : '' }));
+    li.dataset.sor = id; return li;
+  });
+  $('#kLista').replaceChildren(...sorok);
+  const sor = (a, b, fo = '') => [el('dt', { className: fo, textContent: a }), el('dd', { className: fo, textContent: b })];
+  $('#osszesen').replaceChildren(...[sporol && sor('Megtakarítás a listaárhoz képest', ft(sporol)), kerdeses && sor('Árat kérsz rá', kerdeses + ' tétel'), eur && sor('Gépek, nettó', szam(eur) + ' EUR-tól', ossz ? '' : 'fo'), (ossz || !eur) && sor('Nettó összesen', ossz ? ft(ossz) : 'telefonon', 'fo')].filter(Boolean).flat());
+  const db = darab();
+  $('#ures').hidden = !!db; $('#osszeg').hidden = !db; $('#sav').hidden = !db; $('#db').hidden = !db;
+  $('#db').textContent = db; $('#savDb').textContent = `${db} db${ossz ? ', ' + ft(ossz) : ''}`;
+  $('#rovid').textContent = `${db} db termék${ossz ? `, nettó ${ft(ossz)}` : ''}${eur ? `, gép: ${szam(eur)} EUR-tól` : ''}`;
+}
+
+/* Keresés, szűrés, rendezés */
+let kat = '';
+const sima = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), racs = $('.racs'), alap = [...racs.children];
+const kereso = $('#kereso');
+function lista() {
+  const szavak = sima(kereso.value).split(/\s+/).filter(Boolean), r = $('#rendez').value;
+  const ar = li => T.get(li.dataset.id).ar, rend = { szazalek: (a, b) => T.get(b.dataset.id).szazalek - T.get(a.dataset.id).szazalek, olcso: (a, b) => (ar(a) || 1e12) - (ar(b) || 1e12), draga: (a, b) => (ar(b) || 0) - (ar(a) || 0) }[r];
+  const talalt = alap.filter(li => { const t = T.get(li.dataset.id), sz = sima(`${t.nev} ${t.sku} ${t.sku.replace(/\W/g, '')} ${t.info || ''}`); return (!kat || t.kat === kat) && szavak.every(w => sz.includes(w)); });
+  // Szűrve vagy rendezve minden csempe egyforma, hogy a sorok teljesek maradjanak
+  const tiszta = !kat && !szavak.length && !r;
+  const tesz = () => { racs.replaceChildren(...(rend ? talalt.sort(rend) : talalt)); alap.forEach(li => li.classList.toggle('kiemelt', tiszta && !!T.get(li.dataset.id).kiemelt)); };
+  tesz();
+  $('#talalat').textContent = tiszta ? '' : talalt.length ? `${talalt.length} termék` : 'Erre nincs találat a havi akcióban. Hívj minket, lehet, hogy raktáron van: ' + tel(A.tel);
+}
+$$('[data-szuro]').forEach(b => b.onclick = () => { kat = b.dataset.szuro; esemeny('szuro-' + (kat || 'mind')); $$('[data-szuro]').forEach(x => x.setAttribute('aria-pressed', x === b)); lista(); });
+$('#rendez').onchange = lista;
+let keresIdo; kereso.oninput = () => { lista(); clearTimeout(keresIdo); keresIdo = setTimeout(() => { if (kereso.value) { esemeny('kereses'); const y = $('#termekek').getBoundingClientRect().top; if (y > 160 || y < -200) $('#termekek').scrollIntoView(); } }, 350); };
+kereso.onkeydown = e => { if (e.key === 'Enter') { kereso.blur(); $('#termekek').scrollIntoView(); } };
 
 /* Termékrészletek */
 function nyit(id) {
-  const t = T.get(id), rajta = lista.includes(id); if (!t) return;
+  const t = T.get(id); if (!t || t.eur) return;
   esemeny('termek-' + id);
-  const ker = el('button', { type: 'button', className: 'gomb', textContent: 'Ajánlatot kérek', onclick: () => { $('#reszlet').close(); valt(id, true); keres(); } });
-  const tesz = el('button', { type: 'button', className: 'szoveggomb', textContent: rajta ? 'Leveszem a listáról' : 'Listára teszem', onclick: () => { valt(id); $('#reszlet').close(); } });
+  const lep = el('div', { className: 'leptet', hidden: lejart }); lep.dataset.leptet = id;
   $('#rTest').replaceChildren(
     el('div', { className: 'kep' }, el('img', { src: t.kep, alt: t.nev })),
     el('div', { className: 'rSzoveg' },
       el('h2', { id: 'rNev', textContent: t.nev }),
       el('p', { className: 'cikk', textContent: 'Cikkszám: ' + t.sku }),
       t.info && el('p', { textContent: t.info }),
-      el('p', { className: 'ar' }, el('b', { textContent: t.ar.replace(' + ÁFA', '') }), t.ar.includes('ÁFA') && el('small', { textContent: ' + ÁFA' })),
-      t.regi && el('p', { className: 'cikk' }, el('s', { textContent: t.regi }), ` listaár, −${t.szazalek}%`),
+      el('p', { className: 'ar' }, el('b', { textContent: t.ar ? ft(t.ar) : 'Ár kérésre' }), t.ar && el('small', { textContent: ' + ÁFA' })),
+      t.regi && el('p', { className: 'cikk' }, el('s', { textContent: ft(t.regi) }), ` listaár, −${t.szazalek}%`),
+      t.menny && el('p', { className: 'plusz', textContent: `${t.menny.db} db-tól ${ft(t.menny.ar)}/db` }),
       t.feltetel && el('p', { className: 'plusz', textContent: t.feltetel }),
-      t.ajandek && el('div', { className: 'aj' }, el('img', { src: t.ajandek.kep, alt: '' }), el('span', { textContent: 'Ajándék: ' + t.ajandek.nev })),
-      !lejart && el('p', { className: 'gombok' }, ker, tesz)));
-  $('#reszlet').showModal();
+      t.ajandek && el('div', { className: 'aj' }, t.ajandek.kep && el('img', { src: t.ajandek.kep, alt: '' }), el('span', { textContent: 'Ajándék: ' + t.ajandek.nev })),
+      lep));
+  frissit(); $('#reszlet').showModal();
 }
 $$('[data-nyit]').forEach(b => b.onclick = () => nyit(b.dataset.nyit));
+$('#reszlet').onclose = () => $('#rTest').replaceChildren();
 
-/* Ajánlatkérés */
-const urlap = $('#urlap'), uzenet = $('#uzenet');
-function keres() { rajzol(); urlap.hidden = false; $('#siker').hidden = true; uzenet.textContent = ''; $('#keres').showModal(); esemeny('urlap-nyitas'); }
-function rajzol() {
-  $('#kLista').replaceChildren(...lista.map(id => { const t = T.get(id);
-    const le = el('button', { type: 'button', onclick: () => { valt(id, false); lista.length ? rajzol() : $('#keres').close(); } }); le.setAttribute('aria-label', 'Leveszem: ' + t.nev); le.innerHTML = $('.bezar').innerHTML;
-    return el('li', {}, el('img', { src: t.kep, alt: '' }), el('span', { textContent: t.nev }, el('small', { textContent: t.ar })), le); }));
-}
-$('#savKer').onclick = keres;
-$$('[data-ker]').forEach(b => b.onclick = () => { valt(b.dataset.ker, true); keres(); });
+/* Összeállítás panel: tételek, adatok, visszaigazolás */
+const urlap = $('#urlap'), uzenet = $('#uzenet'), lapok = ['#lap1', '#urlap', '#siker'];
+const lap = n => { lapok.forEach((l, i) => $(l).hidden = i !== n); $('#kosar').scrollTop = 0; };
+$$('[data-kosar]').forEach(b => b.onclick = () => { lap(0); $('#kosar').showModal(); esemeny('osszeallitas-nyitas'); });
+$('#tovabb').onclick = () => { uzenet.textContent = ''; lap(1); urlap.elements.LNAME.focus(); esemeny('urlap-nyitas'); };
+$('#vissza').onclick = () => lap(0);
 $$('[data-bezar]').forEach(b => b.onclick = () => b.closest('dialog').close());
 $$('dialog').forEach(d => d.onmousedown = e => { if (e.target === d) d.close(); });
 $$('[data-hivas]').forEach(a => a.addEventListener('click', () => esemeny('hivas-' + a.dataset.hivas)));
@@ -85,23 +131,36 @@ function kuld(adat) {
     window[cb] = vege(ok); s.onerror = vege(nem); document.head.append(s);
   });
 }
+// A Mailchimp szöveges mezője 255 karakteres: ha a nevek nem férnek bele, darabszám és cikkszám megy.
+function rendeles(megj) {
+  const t = Object.entries(kosar).map(([i, n]) => [n, T.get(i)]), veg = megj ? ' | ' + megj : '', hossz = s => new TextEncoder().encode(s).length;
+  const rovid = x => x.eur ? x.nev : x.sku;
+  return [t.map(([n, x]) => `${n}x ${x.nev}${x.eur ? '' : ` (${x.sku})`}`), t.map(([n, x]) => `${n}x ${rovid(x)}`)].map(l => `${A.honap}: ${l.join('; ')}${veg}`).find(s => hossz(s) <= 255);
+}
 urlap.onsubmit = async ev => {
   ev.preventDefault();
   const mezok = [...urlap.querySelectorAll('[required]')], rossz = mezok.filter(m => !m.checkValidity());
   mezok.forEach(m => { m.classList.toggle('hibas', rossz.includes(m)); m.setAttribute('aria-invalid', rossz.includes(m)); });
   if (rossz.length) { uzenet.textContent = rossz[0].type === 'checkbox' ? 'Az elküldéshez fogadd el az adatkezelési tájékoztatót.' : 'Töltsd ki a pirossal jelölt mezőket.'; rossz[0].focus(); return; }
-  if (A.vazlat) { uzenet.textContent = 'Ez tervvázlat: az űrlap jó, de innen nem küldünk adatot.'; return; }
-  const f = urlap.elements, tetelek = lista.map(i => T.get(i)), kat = [...new Set(tetelek.map(t => A.kat[t.kat]))];
+  const f = urlap.elements, szoveg = rendeles(f.megjegyzes.value.trim()), hely = f.telephely.value;
+  if (!szoveg) { uzenet.textContent = 'Ennyi tétel egyszerre nem fér bele. Küldd el két részletben, vagy hívj minket: ' + tel(A.tel); return; }
+  const kesz = () => {
+    const szam = A.helyek[hely] || A.tel, a = el('a', { href: 'tel:' + szam, textContent: tel(szam) });
+    $('#sikerSzoveg').replaceChildren(`Kollégánk hív${A.helyek[hely] ? ` (${hely})` : ''}, és egyezteti veled, mit és mikorra tudunk szállítani. Ha sürgős: `, a);
+    kosar = {}; frissit(); urlap.reset(); lap(2); $('#siker').focus();
+  };
+  if (A.vazlat) { kesz(); $('#sikerSzoveg').append(' (Tervvázlat: valójában nem küldtünk adatot.)'); return; }
+  const kat = [...new Set(Object.keys(kosar).map(i => A.kat[T.get(i).kat]))];
   const adat = new URLSearchParams({ LNAME: f.LNAME.value, FNAME: f.FNAME.value, EMAIL: f.EMAIL.value, PHONE: f.PHONE.value,
-    [A.mc.telephelyMezo]: f.telephely.value, [A.mc.erdeklodesMezo]: kat.length === 1 ? kat[0] : 'Az egész akció érdekel',
-    [A.mc.termekMezo]: `${A.honap}: ` + tetelek.map(t => `${t.nev} (${t.sku})`).join('; '), [A.mc.gdprMezo]: 'Igen', tags: A.mc.tag, [A.mc.csapda]: '' });
-  const gomb = urlap.querySelector('[type=submit]'); gomb.disabled = true; gomb.textContent = 'Küldés…'; uzenet.textContent = '';
+    [A.mc.telephelyMezo]: hely, [A.mc.erdeklodesMezo]: kat.length === 1 ? kat[0] : 'Az egész akció érdekel',
+    [A.mc.termekMezo]: szoveg, [A.mc.gdprMezo]: 'Igen', tags: A.mc.tag, [A.mc.csapda]: '' });
+  const gomb = urlap.querySelector('[type=submit]'), felirat = gomb.textContent; gomb.disabled = true; gomb.textContent = 'Küldés…'; uzenet.textContent = '';
   const v = await kuld(adat).catch(() => null);
-  gomb.disabled = false; gomb.textContent = 'Elküldöm';
-  if (v?.result === 'success') { esemeny('ajanlatkeres'); lista = []; frissit(); urlap.reset(); urlap.hidden = true; $('#siker').hidden = false; $('#siker').focus(); return; }
+  gomb.disabled = false; gomb.textContent = felirat;
+  if (v?.result === 'success') { esemeny('ajanlatkeres'); kesz(); return; }
   esemeny('urlap-hiba');
   // A Mailchimp a már listán lévő címet elutasíthatja: ilyenkor nem állítjuk, hogy megkaptuk.
-  uzenet.textContent = 'Az ajánlatkérés nem ment át. Próbáld újra, vagy hívj minket: ' + A.tel.replace(/^\+36(\d\d)(\d{3})(\d{4})$/, '06 $1 $2 $3');
+  uzenet.textContent = 'Az összeállítás nem ment át. Próbáld újra, vagy hívj minket: ' + tel(A.tel);
 };
 
 frissit();

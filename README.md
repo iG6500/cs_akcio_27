@@ -19,11 +19,12 @@ A posztkép (1080×1350) itt lesz: `…/og/2027-02-poszt.jpg`.
 | `nev`, `cikkszam`, `kategoria`, `kep` | igen | alapadatok; a kategóriák a `beallitasok.json`-ban vannak |
 | `marka`, `info` | | márka, egysoros kiegészítés |
 | `ar`, `regi` | | nettó ár és listaár; `ar` nélkül „Ár kérésre” |
-| `feltetel` | | mennyiségi feltétel, például „2 db vásárlása esetén…” |
+| `mennyisegi` | | `{ "db": 2, "ar": 3995 }`: ennyi darabtól ez az egységár, az összeállítás magától számol vele |
+| `feltetel` | | egyéb feltétel szövegesen |
 | `ajandek` | | `{ "nev": "…", "kep": "….jpg" }` |
-| `kiemelt` | | `true`: dupla széles csempe |
+| `kiemelt` | | `true`: nagy csempe az első sorban; hónaponként 3 legyen |
 
-A `hero` 3–4 képnevet vár, az első lesz a legnagyobb. A hónap színe a `beallitasok.json`-ból jön, egy hónapban a `"szin": "#…"` felülírja.
+A `hero` 3–4 képnevet vár, az első lesz a legnagyobb. A nyitókép alapból a cég sárgája; egy-egy hónapban a `"szin": "#…"` felülírja.
 Ha egy kép belsejében fehér folt marad (például tömlőhurokban), vedd fel az `atlatszo_belso` listára.
 
 ## Linkek

@@ -1,6 +1,6 @@
 {
   "allapot": "vazlat",
-  "bevezeto": "Akkumulátor, abroncs, fényszóró, fagyálló: ami a téli munkához és a tavaszi felkészüléshez kell. Állítsd össze a listádat, kollégánk visszahív az ajánlattal.",
+  "bevezeto": "Alkatrész, abroncs, olaj és gép a téli munkához. Rakd össze, mire van szükséged, és visszahívunk, hogy mit mikorra tudunk szállítani.",
   "hero": [
     "michelin-xmcl.jpg",
     "729-10629.jpg",
@@ -59,7 +59,10 @@
       "kep": "4007-1009.jpg",
       "ar": 4500,
       "regi": 4690,
-      "feltetel": "2 db vásárlása esetén 3 995 Ft/db + ÁFA"
+      "mennyisegi": {
+        "db": 2,
+        "ar": 3995
+      }
     },
     {
       "nev": "18PGG-VS zsírzópisztoly, 18 V",
