@@ -22,7 +22,7 @@ A posztkép (1080×1350) itt lesz: `…/og/2027-02-poszt.jpg`.
 | `mennyisegi` | | `{ "db": 2, "ar": 3995 }`: ennyi darabtól ez az egységár, az összeállítás magától számol vele |
 | `feltetel` | | egyéb feltétel szövegesen |
 | `ajandek` | | `{ "nev": "…", "kep": "….jpg" }` |
-| `kiemelt` | | `true`: nagy csempe az első sorban; hónaponként 3 legyen |
+| `kiemelt` | | `true`: dupla széles, sárga csempe; hónaponként 3 javasolt, az oldal magától szétszórja őket |
 
 A `hero` 3–4 képnevet vár, az első lesz a legnagyobb. A nyitókép alapból a cég sárgája; egy-egy hónapban a `"szin": "#…"` felülírja.
 Ha egy kép belsejében fehér folt marad (például tömlőhurokban), vedd fel az `atlatszo_belso` listára.

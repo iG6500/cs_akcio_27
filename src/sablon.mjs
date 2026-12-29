@@ -16,14 +16,36 @@ const IKON = {
 };
 const ikon = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IKON[n]}</svg>`;
 
-// Saját rajz: homlokrakodó oldalnézetben, tolólappal
-const kerek = x => `<g class="kerek"><circle cx="${x}" cy="67" r="16" fill="#2b2b2b" stroke="#8c8c87" stroke-width="2"/><circle cx="${x}" cy="67" r="12.5" fill="none" stroke="#8c8c87" stroke-width="3" stroke-dasharray="4 3.85"/><circle cx="${x}" cy="67" r="7" fill="#f7b119"/><path d="M${x} 61v12M${x - 6} 67h12" stroke="#0c0c0c" stroke-width="2"/></g>`;
-const RAKODO = `<svg viewBox="0 0 158 84" aria-hidden="true">
-<path d="M8 40h34l6 8h58l10 8v9H8z" fill="#f7b119"/><path d="M8 58h108v7H8z" fill="#8c8c87"/>
-<path d="M46 48V20q0-4 4-4h25q4 0 6 4l11 28z" fill="#0c0c0c" stroke="#f7b119" stroke-width="4" stroke-linejoin="round"/><path d="M52 22h22l9 21H52z" fill="#dfe6e8"/>
-<path d="M12 27l9-6 112 25-4 9z" fill="#f7b119" stroke="#0c0c0c" stroke-width="2"/><path d="M100 41l33 7 10 16-7 4-12-14-26-6z" fill="#d99a10" stroke="#0c0c0c" stroke-width="2"/>
-<path d="M136 56l10-38h8q-7 30 3 63h-19q5-12-2-25z" fill="#8c8c87"/>
-${kerek(30)}${kerek(98)}</svg>`;
+// Saját rajz: teleszkópos rakodó oldalnézetben. A gém a fülke mögött fut, ezért előbb rajzoljuk.
+const kerek = x => `<circle cx="${x}" cy="90" r="29" fill="#0c0c0c"/><g class="kerek"><circle cx="${x}" cy="91" r="22" fill="#343432" stroke="#6b6b67" stroke-width="4" stroke-dasharray="6 3.87"/><circle cx="${x}" cy="91" r="20" fill="#343432"/><circle cx="${x}" cy="91" r="12.5" fill="#f7b119"/><circle cx="${x}" cy="91" r="8" fill="#c98a08"/><path d="M${x} 81.500v19M${x - 9.5} 91h19" stroke="#f7b119" stroke-width="3"/><circle cx="${x}" cy="91" r="3.500" fill="#0c0c0c"/></g>`;
+const RAKODO = `<svg viewBox="0 0 220 116" aria-hidden="true">
+<path d="M170 52l18 4q8 2 9 10l3 28-9 2-5-23-17-5z" fill="#c98a08"/>
+<path d="M12 33q1-6 8-5l152 23q5 1 4 6l-2 8q-1 4-6 3L16 45q-5-1-4-6z" fill="#f7b119"/><path d="M18 40l152 24" stroke="#c98a08" stroke-width="3"/><path d="M134 46l38 6-2 14-38-6z" fill="#ffc845"/>
+<path d="M190 60h8l6 48h-9z" fill="#8c8c87"/><path d="M203 46h7q-8 34 9 69h-23q9-18 5-38z" fill="#d9d9d5"/><path d="M203 46h4q-8 34 6 69h-6q-10-34-4-69z" fill="#a3a39e"/>
+<path d="M24 74h158v18H24z" fill="#3d3d3a"/>
+<path d="M7 58q0-7 7-7h52v27h64l8-12q2-3 6-3h31q9 0 10 9l2 14H7z" fill="#f7b119"/><path d="M7 72h59v6h64l5-7h50l2 15H7z" fill="#c98a08" opacity=".55"/>
+<path d="M15 58h22M15 63h22M15 68h22" stroke="#0c0c0c" stroke-width="2.500" stroke-linecap="round"/>
+<path d="M176 68h8l1 8h-8z" fill="#fff"/>
+<path d="M66 82V21Q66 8 79 8h25q9 0 12 8l18 46v20z" fill="#3d3d3a"/>
+<path d="M72 48V22q0-8 8-8h5v34z" fill="#cfdde2"/><path d="M90 14h13q6 0 8 5l15 39q1 4-3 4H90z" fill="#e6eff2"/><path d="M90 40L103 14h7L90 54z" fill="#fff"/>
+<path d="M72 53h13v24H72zM90 66h38v11H90z" fill="#f7b119"/><path d="M93 70h9" stroke="#0c0c0c" stroke-width="2.500" stroke-linecap="round"/>
+<path d="M68 9q2-5 9-5h29q7 0 10 6z" fill="#f7b119"/><path d="M82 4V1q0-1 1-1h7q1 0 1 1v3z" fill="#ff7a1a"/>
+${kerek(48)}${kerek(152)}</svg>`.replaceAll('.500', '.5');
+
+// A kiemeltek szétszórva: minden harmadba jut egy, sorban véletlen helyre. Egy hónapon belül állandó a sorrend,
+// hogy a visszatérő vevő ugyanott találja a termékeket. Négy oszloppal számol, egy kiemelt két helyet foglal.
+function szetszor(lista, mag) {
+  let x = [...mag].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  const vel = n => { x = (Math.imul(x ^ (x >>> 15), 2246822519) + 3266489917) >>> 0; return (x >>> 8) % n; };
+  const kiemelt = lista.filter(t => t.kiemelt), ki = lista.filter(t => !t.kiemelt), sorok = Math.max(1, Math.floor((ki.length + kiemelt.length * 2) / 4));
+  let elozo = -1;
+  kiemelt.forEach((t, i) => {
+    const tol = Math.floor(i * sorok / kiemelt.length), ig = Math.floor((i + 1) * sorok / kiemelt.length), sor = tol + vel(Math.max(1, ig - tol));
+    let hely = vel(3); if (hely === elozo) hely = (hely + 1 + vel(2)) % 3; elozo = hely;
+    ki.splice(sor * 4 + hely - i, 0, t); // az előtte lévő kiemeltek egy-egy elemmel kevesebbet adnak
+  });
+  return ki;
+}
 
 export function szotar(h, cfg, { vazlat = false, meret = {} } = {}) {
   const [ev, ho] = h.id.split('-').map(Number), nev = HO[ho - 1], jelzo = nagy(nev) + 'i';
@@ -33,8 +55,8 @@ export function szotar(h, cfg, { vazlat = false, meret = {} } = {}) {
   const max = Math.max(0, ...termekek.map(t => t.szazalek));
   const vege = `${nev} ${napok}-ig`;
   const cim = `${jelzo} akció: alkatrészek és gépek | Chemical-Seed`;
-  const leiras = `${jelzo} akció a Chemical-Seednél: ${termekek.length} alkatrész és kiegészítő${max ? ` akár ${max}% kedvezménnyel` : ''}${gepek.length ? `, ${gepek[0].marka} gépajánlat` : ''}. ${nagy(vege)}, a készlet erejéig.`;
-  const llms = `# Chemical-Seed havi akció\n\n> ${leiras}\n\nEz az oldal minden hónapban megújul, a címe változatlan: ${cfg.cim}/\nAz árak nettó árak (+ ÁFA). Érvényesség: ${ev}. ${vege}, a készlet erejéig.\n\n## Termékek\n${termekek.map(t => `- ${t.marka} ${t.nev} (${t.cikkszam}): ${t.ar ? ft(t.ar) + ' + ÁFA' : 'ár kérésre'}`).join('\n')}\n\n## Gépek\n${gepek.map(g => `- ${g.marka} ${g.nev}: ${szam(g.ar_eur)} EUR-tól`).join('\n')}\n\n## Telephelyek\n${cfg.telephelyek.map(t => t.nev).join(', ')}\n`;
+  const leiras = `${jelzo} akció a Chemical-Seednél: ${termekek.length} alkatrész és kiegészítő${max ? ` akár ${max}% kedvezménnyel` : ''}${gepek.length ? `, ${gepek[0].marka} gépajánlat` : ''}. ${nagy(vege)} vagy a készlet erejéig.`;
+  const llms = `# Chemical-Seed havi akció\n\n> ${leiras}\n\nEz az oldal minden hónapban megújul, a címe változatlan: ${cfg.cim}/\nAz árak nettó árak (+ ÁFA). Érvényesség: ${ev}. ${vege} vagy a készlet erejéig.\n\n## Termékek\n${termekek.map(t => `- ${t.marka} ${t.nev} (${t.cikkszam}): ${t.ar ? ft(t.ar) + ' + ÁFA' : 'ár kérésre'}`).join('\n')}\n\n## Gépek\n${gepek.map(g => `- ${g.marka} ${g.nev}: ${szam(g.ar_eur)} EUR-tól`).join('\n')}\n\n## Telephelyek\n${cfg.telephelyek.map(t => t.nev).join(', ')}\n`;
   return { h, cfg, vazlat, meret, ev, ho, nev, jelzo, napok, termekek, gepek, max, vege, cim, leiras, llms, szin: h.szin || cfg.alapszin };
 }
 
@@ -143,18 +165,18 @@ ${s.vazlat ? '<p class="vazlat">Tervvázlat mintaadatokkal. Az árak és az érv
   <div class="polc" aria-hidden="true">${s.h.hero.map(k => kep(s, k, '')).join('')}${s.max ? `<span class="matrica"><small>akár</small>−${s.max}%</span>` : ''}</div>
 </div></section>
 <section class="ido" id="ido" aria-label="Érvényesség"><div class="keret">
-  <p class="tabla"><b>${nagy(s.vege)}</b> <span>a készlet erejéig</span></p>
+  <p class="tabla"><b>${nagy(s.vege)}</b> <span>vagy a készlet erejéig</span></p>
   <div class="palya"><span class="nyom"></span>
     <div class="rakodo" hidden>${RAKODO}<p class="teher" id="teher"></p></div>
   </div>
 </div></section>
 
 <section class="termekek keret" id="termekek">
-  <div class="cimsor"><h2>Alkatrészek és kiegészítők</h2><label class="rendez">Rendezés <select id="rendez"><option value="">Kiemeltek elöl</option><option value="szazalek">Legnagyobb kedvezmény</option><option value="olcso">Ár szerint növekvő</option><option value="draga">Ár szerint csökkenő</option></select></label></div>
+  <div class="cimsor"><h2>Alkatrészek és kiegészítők</h2><label class="rendez">Rendezés <select id="rendez"><option value="">Ajánlott sorrend</option><option value="szazalek">Legnagyobb kedvezmény</option><option value="olcso">Ár szerint növekvő</option><option value="draga">Ár szerint csökkenő</option></select></label></div>
   <div class="szurok" role="group" aria-label="Szűrés"><button type="button" data-szuro="" aria-pressed="true">Mind <span>${s.termekek.length}</span></button>${kat.map(([k, n, db]) => `<button type="button" data-szuro="${k}" aria-pressed="false">${n} <span>${db}</span></button>`).join('')}</div>
   <p id="talalat" role="status"></p>
   <ul class="racs">
-${[...s.termekek].sort((x, y) => !!y.kiemelt - !!x.kiemelt).map(termek(s)).join('\n')}
+${szetszor(s.termekek, s.h.id).map(termek(s)).join('\n')}
   </ul>
 </section>
 ${s.gepek.length ? `
@@ -183,7 +205,7 @@ ${s.gepek.length ? `
 </div></section>
 </main>
 <footer><div class="keret">
-  <p>${e(cfg.ceg)}. A képek illusztrációk. Az ajánlat ${s.ev}. ${s.nev} 1. és ${s.napok}. között, a készlet erejéig érvényes.</p>
+  <p>${e(cfg.ceg)}. A képek illusztrációk. Az ajánlat ${s.ev}. ${s.nev} 1. és ${s.napok}. között vagy a készlet erejéig érvényes.</p>
   <p><a href="${cfg.adatkezeles}" target="_blank" rel="noopener">Adatkezelési tájékoztató</a> <a href="https://www.chemicalseed.hu/">chemicalseed.hu</a></p>
 </div></footer>
 
