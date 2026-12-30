@@ -59,7 +59,7 @@ export function szotar(h, cfg, { vazlat = false, meret = {} } = {}) {
   const tema = h.tema || 'alkatrészek és kiegészítők';
   const cim = `${jelzo} akció: ${tema} | Chemical-Seed`;
   const leiras = `${jelzo} akció a Chemical-Seednél: ${tema}, ${termekek.length} termék${max ? ` akár ${max}% kedvezménnyel` : ''}${gepek.length ? `, ${gepek[0].marka} gépajánlat` : ''}. ${nagy(vege)} vagy a készlet erejéig.`;
-  const llms = `# Chemical-Seed havi akció\n\n> ${leiras}\n\nEz az oldal minden hónapban megújul, a címe változatlan: ${cfg.cim}/\nAz árak nettó árak (+ ÁFA). Érvényesség: ${ev}. ${vege} vagy a készlet erejéig.\n\n## Termékek\n${termekek.map(t => `- ${`${t.marka} ${t.nev}`.trim()} (${t.cikkszam}): ${t.ar ? ft(t.ar) + ' + ÁFA' : 'ár kérésre'}`).join('\n')}\n\n## Gépek\n${gepek.map(g => `- ${g.marka} ${g.nev}: ${szam(g.ar_eur)} EUR-tól`).join('\n')}\n\n## Telephelyek\n${cfg.telephelyek.map(t => t.nev).join(', ')}\n`;
+  const llms = `# Chemical-Seed havi akció\n\n> ${leiras}\n\nEz az oldal minden hónapban megújul, a címe változatlan: ${cfg.cim}/\nAz árak nettó árak (+ ÁFA). Érvényesség: ${ev}. ${vege} vagy a készlet erejéig.\n\n## Termékek\n${termekek.map(t => `- ${`${t.marka} ${t.nev}`.trim()} (${t.cikkszam}): ${t.ar ? ft(t.ar) + ' + ÁFA' : 'ár kérésre'}`).join('\n')}${gepek.length ? `\n\n## Gépek\n${gepek.map(g => `- ${g.marka} ${g.nev}: ${szam(g.ar_eur)} EUR-tól`).join('\n')}` : ''}\n\n## Telephelyek\n${cfg.telephelyek.map(t => t.nev).join(', ')}\n`;
   return { h, cfg, vazlat, meret, ev, ho, nev, jelzo, napok, termekek, gepek, max, vege, tema, cim, leiras, llms, szin: h.szin || cfg.alapszin };
 }
 
@@ -190,7 +190,7 @@ ${s.gepek.length ? `
 
 <section class="menete"><div class="keret">
   <h2>Így megy</h2>
-  <ol><li><h3>Összeállítod</h3><p>Hozzáadod, ami kell, és beállítod a darabszámot. Gép és alkatrész mehet együtt.</p></li><li><h3>Elküldöd</h3><p>Megadod az elérhetőséged és a hozzád közeli telephelyet. Most még nem fizetsz.</p></li><li><h3>Visszahívunk</h3><p>A telephely kollégája egyezteti veled a szállítást, a végleges árat és a fizetést.</p></li></ol>
+  <ol><li><h3>Összeállítod</h3><p>Hozzáadod, ami kell, és beállítod a darabszámot.${s.gepek.length ? ' Gép és alkatrész mehet együtt.' : ''}</p></li><li><h3>Elküldöd</h3><p>Megadod az elérhetőséged és a hozzád közeli telephelyet. Most még nem fizetsz.</p></li><li><h3>Visszahívunk</h3><p>A telephely kollégája egyezteti veled a szállítást, a végleges árat és a fizetést.</p></li></ol>
 </div></section>
 <section class="telephelyek"><div class="keret">
   <div class="terkepes">

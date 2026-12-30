@@ -40,6 +40,17 @@
       "kiemelt": true
     },
     {
+      "nev": "41082-5 szerszámkészlet, 108 db",
+      "cikkszam": "A-38210159",
+      "marka": "JCB TOOLS",
+      "kategoria": "szerszam",
+      "kep": "A-38210159.jpg",
+      "ar": 22000,
+      "regi": 23930,
+      "info": "Dugókulcs, bit, racsni",
+      "kiemelt": true
+    },
+    {
       "nev": "6474525 nyomatékkulcs, 1/2\", 120 Nm",
       "cikkszam": "A-38210203",
       "marka": "JCB TOOLS",
@@ -86,6 +97,14 @@
       "regi": 24010
     },
     {
+      "nev": "VACP-23H nedves-száraz porszívó, HEPA, 23 l",
+      "cikkszam": "A-38190151",
+      "marka": "JCB",
+      "kategoria": "muhely",
+      "kep": "A-38190151.jpg",
+      "ar": 20000
+    },
+    {
       "nev": "Black Edition nagy teherbírású szerszámosláda",
       "cikkszam": "7302201",
       "marka": "GRANIT",
@@ -100,6 +119,14 @@
       "kategoria": "muhely",
       "kep": "OK-08.4002-ROO.jpg",
       "ar": 10315
+    },
+    {
+      "nev": "Anyalevágó készlet, 4 db, 9–27 mm",
+      "cikkszam": "YT-0585-YAT",
+      "marka": "YATO",
+      "kategoria": "szerszam",
+      "kep": "YT-0585-YAT.jpg",
+      "ar": 4961
     },
     {
       "nev": "Mágneses munkakesztyű, narancs-fekete, 10-es",
@@ -126,25 +153,6 @@
       "ar": 1181
     }
   ],
-  "gepek": [
-    {
-      "nev": "TECNIS 3124",
-      "marka": "Tecnoma",
-      "leiras": "Vontatott permetezőgép bevezető áron.",
-      "kep": "tecnis-3124.jpg",
-      "ar_eur": 48990,
-      "ajandek": "400 liter ClinicUp glifozát, 100 hektár kezeléséhez",
-      "link": "https://www.ujdonsag.chemicalseed.hu/tecnoma.html"
-    },
-    {
-      "nev": "TECNIS 2 4524",
-      "marka": "Tecnoma",
-      "leiras": "Vontatott permetezőgép bevezető áron.",
-      "kep": "tecnis-4524.jpg",
-      "ar_eur": 78500,
-      "ajandek": "600 liter ClinicUp glifozát, 150 hektár kezeléséhez",
-      "link": "https://www.ujdonsag.chemicalseed.hu/tecnoma.html"
-    }
-  ],
+  "gepek": [],
   "tema": "szerszám és műhelyfelszerelés"
 }
