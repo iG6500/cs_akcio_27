@@ -239,7 +239,7 @@ ${s.gepek.length ? `
       <label>Keresztnév<input name="FNAME" autocomplete="given-name" required></label>
       <label class="szeles">Telefonszám<input name="PHONE" type="tel" autocomplete="tel" required></label>
       <label class="szeles">E-mail<input name="EMAIL" type="email" autocomplete="email" required></label>
-      <label class="szeles">Melyik telephely hívjon?<select name="telephely" required><option value="">Válassz telephelyet</option>${cfg.telephelyek.filter(t => t.urlapon).map(t => `<option>${t.nev}</option>`).join('')}<option value="Még nem tudom">Mindegy, segítsetek választani</option></select></label>
+      <label class="szeles">Melyik telephely hívjon?<select name="telephely" required><option value="">Válassz telephelyet</option>${cfg.telephelyek.filter(t => t.urlapon).map(t => `<option>${t.nev}</option>`).join('')}</select></label>
       <label class="szeles">Géptípus vagy megjegyzés, ha van<input name="megjegyzes" maxlength="80" placeholder="Például: JCB 541-70, 2018"></label>
       <label class="szeles pipas"><input type="checkbox" name="gdpr" required><span>Elolvastam és elfogadom az <a href="${cfg.adatkezeles}" target="_blank" rel="noopener">adatkezelési tájékoztatót</a>.</span></label>
     </div>

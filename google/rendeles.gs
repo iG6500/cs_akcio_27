@@ -14,8 +14,6 @@ const CIMZETTEK = {
   'Kaposvár': 'rendeleskaposvar@chemicalseed.hu',
   'Pápa': 'rendelespapa@chemicalseed.hu',
 };
-// Aki a „Még nem tudom” választásúakat kapja. Kötelező kitölteni.
-const EGYEB_CIMZETT = '';
 // Aki minden rendelésről másolatot kap. Üresen hagyható.
 const MASOLAT = '';
 // Kapjon-e a vevő automatikus visszaigazolást
@@ -29,11 +27,10 @@ const TELEFON = {
   'Kaposvár': '+36303731482',
   'Pápa': '+36307108904',
 };
-const EGYEB_TELEFON = '+36305723319';
 
 // ---- Innen nem kell módosítani ----
 
-const LAP = 'Rendelések', ZONA = 'Europe/Budapest', NEM_TUDJA = 'Még nem tudom', FELADO = 'Chemical-Seed';
+const LAP = 'Rendelések', ZONA = 'Europe/Budapest', FELADO = 'Chemical-Seed';
 const FEJLEC = ['Rendelésszám', 'Beérkezett', 'Állapot', 'Telephely', 'Vezetéknév', 'Keresztnév', 'Telefonszám', 'E-mail',
   'Termékek', 'Nettó összeg (Ft)', 'Vevő megjegyzése', 'Kolléga megjegyzése', 'Értesítés', 'Azonosító'];
 const ALLAPOTOK = ['Új', 'Felhívva', 'Megrendelve', 'Kiszállítva', 'Lemondva'];
@@ -42,7 +39,7 @@ const ORANKENT_CIMROL = 5, ORANKENT_OSSZESEN = 100;
 
 /** Egyszer kell lefuttatni: elkészíti a táblázatot, és elkéri az engedélyeket. */
 function beallitas() {
-  const hibas = Object.entries(CIMZETTEK).concat([['EGYEB_CIMZETT', EGYEB_CIMZETT]]).filter(([, c]) => !cimlistaJo(c)).map(([n]) => n);
+  const hibas = Object.entries(CIMZETTEK).filter(([, c]) => !cimlistaJo(c)).map(([n]) => n);
   if (MASOLAT && !cimlistaJo(MASOLAT)) hibas.push('MASOLAT');
   if (hibas.length) throw new Error('Hiányzó vagy hibás e-mail-cím: ' + hibas.join(', '));
   const t = SpreadsheetApp.getActiveSpreadsheet();
@@ -65,7 +62,7 @@ function beallitas() {
 function proba() {
   const en = Session.getEffectiveUser().getEmail();
   const v = rogzit(ellenoriz({ azonosito: 'proba-' + Date.now(), honap: '2027-01', vezeteknev: 'Próba', keresztnev: 'Rendelés', telefon: '+36301234567',
-    email: en, telephely: NEM_TUDJA, megjegyzes: 'Ez csak próba, törölhető', gdpr: true, ossz: 25000,
+    email: en, telephely: Object.keys(CIMZETTEK)[0], megjegyzes: 'Ez csak próba, törölhető', gdpr: true, ossz: 25000,
     tetelek: [{ db: 2, nev: 'Próbatermék', sku: 'PROBA-1', ar: 12500 }] }), en);
   console.log(JSON.stringify(v));
 }
@@ -103,7 +100,7 @@ function ellenoriz(a) {
   const t = Array.isArray(a.tetelek) ? a.tetelek : [];
   r.tetelek = t.slice(0, 100).map(x => ({ db: Math.floor(Number(x && x.db)), nev: sz(x && x.nev, 140), sku: sz(x && x.sku, 40), ar: penz(x && x.ar), eur: penz(x && x.eur) }));
   const jo = a.gdpr === true && r.azonosito.length >= 8 && /^20\d\d-(0[1-9]|1[0-2])$/.test(r.honap) && r.vezeteknev && r.keresztnev && /\d.*\d.*\d.*\d/.test(r.telefon) && emailJo(r.email)
-    && (Object.prototype.hasOwnProperty.call(CIMZETTEK, r.telephely) || r.telephely === NEM_TUDJA) && t.length >= 1 && t.length <= 100 && r.tetelek.every(x => x.db >= 1 && x.db <= 99 && x.nev);
+    && Object.prototype.hasOwnProperty.call(CIMZETTEK, r.telephely) && t.length >= 1 && t.length <= 100 && r.tetelek.every(x => x.db >= 1 && x.db <= 99 && x.nev);
   return jo ? r : null;
 }
 
@@ -155,7 +152,7 @@ function tetelSzoveg(x) { return `${x.db} db ${x.nev}${x.sku ? ` (${x.sku})` : '
 function html(s) { return String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`); }
 
 function ertesit(r, szam, probaCim) {
-  const cimzett = probaCim || CIMZETTEK[r.telephely] || EGYEB_CIMZETT, nev = `${r.vezeteknev} ${r.keresztnev}`, link = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('tabla')).getUrl();
+  const cimzett = probaCim || CIMZETTEK[r.telephely], nev = `${r.vezeteknev} ${r.keresztnev}`, link = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('tabla')).getUrl();
   const adatok = [['Név', nev], ['Telefon', r.telefon], ['E-mail', r.email], ['Telephely', r.telephely], ['Megjegyzés', r.megjegyzes || '–'], ['Nettó összesen', r.ossz ? ezres(r.ossz) + ' Ft' : 'telefonon']];
   const level = { to: cimzett, replyTo: r.email, name: FELADO + ' akció', subject: `Új rendelés ${szam}: ${nev}, ${r.telephely}`,
     body: `Hívd vissza: ${r.telefon}\n\n${adatok.map(x => x.join(': ')).join('\n')}\n\nTermékek:\n${r.tetelek.map(tetelSzoveg).join('\n')}\n\nTáblázat: ${link}`,
@@ -170,11 +167,11 @@ function ertesit(r, szam, probaCim) {
 
 /** Szándékosan nincs benne a vevő által beírt szöveg, hogy a címet ne lehessen kéretlen üzenetek küldésére használni. */
 function visszaigazol(r, szam) {
-  const db = r.tetelek.reduce((a, x) => a + x.db, 0), tel = TELEFON[r.telephely] || EGYEB_TELEFON;
+  const db = r.tetelek.reduce((a, x) => a + x.db, 0), tel = TELEFON[r.telephely];
   const sorok = [`Megkaptuk az összeállításodat (${db} db termék${r.ossz ? `, nettó ${ezres(r.ossz)} Ft` : ''}).`,
     `Rendelésszám: ${szam}`, 'Kollégánk hamarosan hív, és egyezteti veled, mit és mikorra tudunk szállítani. Most még nem kell fizetned.', `Ha sürgős, hívj minket: ${tel}`,
     'Ha nem te küldted, hagyd figyelmen kívül ezt a levelet.'];
-  MailApp.sendEmail({ to: r.email, replyTo: CIMZETTEK[r.telephely] || EGYEB_CIMZETT, name: FELADO, subject: `Megkaptuk a rendelésed (${szam})`,
+  MailApp.sendEmail({ to: r.email, replyTo: CIMZETTEK[r.telephely], name: FELADO, subject: `Megkaptuk a rendelésed (${szam})`,
     body: `Szia!\n\n${sorok.join('\n\n')}\n\nChemical-Seed Kft.`,
     htmlBody: `<div style="font:16px/1.5 Arial,sans-serif;color:#111;max-width:600px"><p>Szia!</p>${sorok.map(x => `<p>${html(x)}</p>`).join('')}<p>Chemical-Seed Kft.</p></div>` });
 }

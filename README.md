@@ -36,7 +36,7 @@ A `beallitasok.json` `telephelyek` listájában vannak. A `lat` és `lon` a tér
 A `google/rendeles.gs` a rendelést új sorként egy Google-táblázatba írja, és e-mailt küld a választott telephelynek. Amíg a `beallitasok.json` `googleRendeles` értéke üres, csak a Mailchimp kap adatot; ha ki van töltve, mindkettő.
 
 1. Új Google-táblázat → Bővítmények → Apps Script, ide kerül a `rendeles.gs` teljes tartalma.
-2. Az elején átnézendők a címzettek, az `EGYEB_CIMZETT` kötelező.
+2. Az elején átnézendők a címzettek.
 3. Futtatás: `beallitas` (engedélykérés, táblázat elkészítése), majd `proba` (próbarendelés a saját címre).
 4. Telepítés → Új telepítés → Webalkalmazás. Futtatás: saját nevemben; hozzáférés: bárki.
 5. A kapott `https://script.google.com/macros/s/…/exec` cím a `googleRendeles` értéke.
