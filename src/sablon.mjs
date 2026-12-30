@@ -207,7 +207,7 @@ ${s.gepek.length ? `
   <ul>${cfg.telephelyek.map(t => `<li data-sor-hely="${t.nev}">
     <h3><button type="button" data-valaszt="${t.nev}" aria-pressed="false">${t.nev}</button></h3>
     ${t.telefon ? `<a class="szam" href="tel:${t.telefon}" data-hivas="${slug(t.nev)}">${tel(t.telefon)}</a>` : ''}
-    <div class="tobb">${t.email ? `<a href="mailto:${t.email}">${t.email}</a>` : ''}${t.urlapon ? `<button type="button" class="gomb" data-hivjon="${t.nev}">Ez a telephely hívjon vissza</button>` : `<p>Alkatrész: <a href="tel:${cfg.telefon.alkatresz}" data-hivas="${slug(t.nev)}">${tel(cfg.telefon.alkatresz)}</a></p>`}</div>
+    <div class="tobb">${t.email ? `<a href="mailto:${t.email}">${t.email}</a>` : ''}${t.urlapon ? `<button type="button" class="gomb" data-hivjon="${t.nev}">Ez a telephely hívjon vissza</button>` : t.telefon ? '' : `<p>Alkatrész: <a href="tel:${cfg.telefon.alkatresz}" data-hivas="${slug(t.nev)}">${tel(cfg.telefon.alkatresz)}</a></p>`}</div>
   </li>`).join('')}</ul>
 </div></section>
 
