@@ -195,6 +195,14 @@ function osszeg() {
   for (const [i, n] of Object.entries(kosar)) { const t = T.get(i), ar = egysegar(t, n); if (t.eur) eur += t.eur * n; else if (ar) huf += ar * n; else kerdes++; }
   return [huf && `nettó ${ft(huf)}`, eur && `gép ${szam(eur)} EUR-tól`, kerdes && `${kerdes} tétel ára kérdéses`].filter(Boolean).join(' + ').replace(/\s/g, ' ');
 }
+// Google-táblázat (google/rendeles.gs). Ugyanaz a tartalom ugyanazzal az azonosítóval megy, így az ismételt küldés nem lesz két rendelés.
+let kuldes = {};
+async function kuldGoogle(r) {
+  const tart = JSON.stringify(r);
+  if (kuldes.tart !== tart) kuldes = { tart, id: Date.now().toString(36) + '-' + Array.from(crypto.getRandomValues(new Uint32Array(3)), n => n.toString(36)).join('') };
+  const v = await fetch(A.google, { method: 'POST', body: JSON.stringify({ ...r, azonosito: kuldes.id }), signal: AbortSignal.timeout(20000) });
+  const o = await v.json(); if (!o.ok) throw new Error(o.hiba); return o;
+}
 urlap.onsubmit = async ev => {
   ev.preventDefault();
   const mezok = [...urlap.querySelectorAll('[required]')], rossz = mezok.filter(m => !m.checkValidity());
@@ -202,9 +210,9 @@ urlap.onsubmit = async ev => {
   if (rossz.length) { uzenet.textContent = rossz[0].type === 'checkbox' ? 'Az elküldéshez fogadd el az adatkezelési tájékoztatót.' : 'Töltsd ki a pirossal jelölt mezőket.'; rossz[0].focus(); return; }
   const f = urlap.elements, szoveg = rendeles(), hely = f.telephely.value;
   if (!szoveg) { uzenet.textContent = 'Ennyi tétel egyszerre nem fér bele. Küldd el két részletben, vagy hívj minket: ' + tel(A.tel); return; }
-  const kesz = () => {
+  const kesz = rszam => {
     const szam = A.helyek[hely] || A.tel, a = el('a', { href: 'tel:' + szam, textContent: tel(szam) });
-    $('#sikerSzoveg').replaceChildren(`Kollégánk hív${A.helyek[hely] ? ` (${hely})` : ''}, és egyezteti veled, mit és mikorra tudunk szállítani. Ha sürgős: `, a);
+    $('#sikerSzoveg').replaceChildren(`Kollégánk hív${A.helyek[hely] ? ` (${hely})` : ''}, és egyezteti veled, mit és mikorra tudunk szállítani. Ha sürgős: `, a, rszam ? `. Rendelésszámod: ${rszam}` : '');
     kosar = {}; frissit(); urlap.reset(); f.telephely.value = hivo; lap(2); $('#siker').focus();
   };
   if (A.vazlat) { kesz(); $('#sikerSzoveg').append(' (Tervvázlat: valójában nem küldtünk adatot.)'); return; }
@@ -215,14 +223,19 @@ urlap.onsubmit = async ev => {
     [A.mc.termekMezo]: szoveg, [A.mc.gdprMezo]: 'Igen',
     [A.mc.idoMezo]: mikor, [A.mc.osszegMezo]: ossz, [A.mc.megjegyzesMezo]: f.megjegyzes.value.trim() || '–', [A.mc.elozoMezo]: elozo(email) || '–', tags: A.mc.tag, [A.mc.csapda]: '' });
   const gomb = urlap.querySelector('[type=submit]'), felirat = gomb.textContent; gomb.disabled = true; gomb.textContent = 'Küldés…'; uzenet.textContent = '';
-  const v = await kuld(adat).catch(() => null);
+  const google = A.google ? kuldGoogle({ honap: A.honap, vezeteknev: f.LNAME.value, keresztnev: f.FNAME.value, telefon: f.PHONE.value, email, telephely: hely, megjegyzes: f.megjegyzes.value, gdpr: true, csapda: f.weblap2.value,
+    ossz: Object.entries(kosar).reduce((a, [i, n]) => a + (T.get(i).eur ? 0 : (egysegar(T.get(i), n) || 0) * n), 0),
+    tetelek: Object.entries(kosar).map(([i, n]) => { const t = T.get(i); return { db: n, nev: t.nev, sku: t.sku, ar: t.eur ? 0 : egysegar(t, n) || 0, eur: t.eur || 0 }; }) }) : null;
+  // Két helyre megy; ha az egyik megkapta, a rendelés nem veszett el
+  const [v, g] = await Promise.all([kuld(adat).catch(() => null), google?.catch(() => null)]);
   gomb.disabled = false; gomb.textContent = felirat;
-  if (v?.result === 'success') {
+  if (A.google && !g) esemeny('google-hiba');
+  if (g || v?.result === 'success') {
     try { localStorage.setItem(elozoKulcs, JSON.stringify({ jegy: jegy(email), szoveg: vag(`${mikor}, ${ossz}: ${szoveg}`) })); } catch {}
-    esemeny('ajanlatkeres'); kesz(); return;
+    esemeny('ajanlatkeres'); kuldes = {}; kesz(g?.szam); return;
   }
   esemeny('urlap-hiba');
-  // Hálózati vagy Mailchimp-hiba: nem állítjuk, hogy megkaptuk, és a lista megmarad.
+  // Egyik helyre sem ment át: nem állítjuk, hogy megkaptuk, és a lista megmarad.
   uzenet.textContent = 'Az összeállítás nem ment át. Próbáld újra, vagy hívj minket: ' + tel(A.tel);
 };
 
