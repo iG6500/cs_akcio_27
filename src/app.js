@@ -75,23 +75,23 @@ function frissit() {
     if (kosar[id]) d.replaceChildren(szamlalo(id));
     else { const b = el('button', { type: 'button', className: 'gomb', textContent: 'Hozzáadom', onclick: () => { allit(id, 1); repul(d); d.querySelector('[data-d="+"]').focus({ preventScroll: true }); } }); b.setAttribute('aria-label', 'Hozzáadom: ' + T.get(id).nev); d.replaceChildren(b); }
   });
-  let ossz = 0, sporol = 0, kerdeses = 0, eur = 0;
+  let ossz = 0, sporol = 0, kerdeses = 0, eur = 0, tol = ' EUR';
   const sorok = Object.entries(kosar).map(([id, n]) => {
     const t = T.get(id), ar = egysegar(t, n);
-    if (t.eur) eur += t.eur * n; else if (ar) { ossz += ar * n; if (t.regi) sporol += (t.regi - ar) * n; } else kerdeses++;
+    if (t.eur) { eur += t.eur * n; if (!t.fix) tol = ' EUR-tól'; } else if (ar) { ossz += ar * n; if (t.regi) sporol += (t.regi - ar) * n; } else kerdeses++;
     const le = el('button', { type: 'button', className: 'le', onclick: () => { allit(id, 0); $('#kosar .bezar').focus(); } }, ikon(2)); le.setAttribute('aria-label', 'Törlöm: ' + t.nev);
     const li = el('li', {}, el('img', { src: t.kep, alt: '' }),
-      el('strong', { textContent: t.nev }, el('small', { textContent: t.eur ? szam(t.eur) + ' EUR-tól' : ar ? ft(ar) + '/db' + (ar !== t.ar ? ' mennyiségi áron' : '') : 'Az árat telefonon mondjuk' }), t.ajandek && el('small', { textContent: 'Ajándék: ' + t.ajandek.nev })),
+      el('strong', { textContent: t.nev }, el('small', { textContent: t.eur ? szam(t.eur) + (t.fix ? ' EUR' : ' EUR-tól') : ar ? ft(ar) + '/db' + (ar !== t.ar ? ' mennyiségi áron' : '') : 'Az árat telefonon mondjuk' }), t.ajandek && el('small', { textContent: 'Ajándék: ' + t.ajandek.nev })),
       le, szamlalo(id), el('span', { className: 'reszossz', textContent: t.eur ? szam(t.eur * n) + ' EUR' : ar ? ft(ar * n) : '' }));
     li.dataset.sor = id; return li;
   });
   $('#kLista').replaceChildren(...sorok);
   const sor = (a, b, fo = '') => [el('dt', { className: fo, textContent: a }), el('dd', { className: fo, textContent: b })];
-  $('#osszesen').replaceChildren(...[sporol && sor('Megtakarítás a listaárhoz képest', ft(sporol)), kerdeses && sor('Árat kérsz rá', kerdeses + ' tétel'), eur && sor('Gépek, nettó', szam(eur) + ' EUR-tól', ossz ? '' : 'fo'), (ossz || !eur) && sor('Nettó összesen', ossz ? ft(ossz) : 'telefonon', 'fo')].filter(Boolean).flat());
+  $('#osszesen').replaceChildren(...[sporol && sor('Megtakarítás a listaárhoz képest', ft(sporol)), kerdeses && sor('Árat kérsz rá', kerdeses + ' tétel'), eur && sor('Gépek, nettó', szam(eur) + tol, ossz ? '' : 'fo'), (ossz || !eur) && sor('Nettó összesen', ossz ? ft(ossz) : 'telefonon', 'fo')].filter(Boolean).flat());
   const db = darab();
   $('#ures').hidden = !!db; $('#osszeg').hidden = !db; $('#sav').hidden = !db; jelveny();
   $('#savDb').textContent = `${db} db${ossz ? ', ' + ft(ossz) : ''}`;
-  $('#rovid').textContent = `${db} db termék${ossz ? `, nettó ${ft(ossz)}` : ''}${eur ? `, gép: ${szam(eur)} EUR-tól` : ''}`;
+  $('#rovid').textContent = `${db} db termék${ossz ? `, nettó ${ft(ossz)}` : ''}${eur ? `, gép: ${szam(eur)}${tol}` : ''}`;
 }
 
 /* Keresés, szűrés, rendezés */
@@ -191,9 +191,9 @@ function rendeles() {
 const elozoKulcs = 'cs-elozo-rendeles', jegy = s => [...s.trim().toLowerCase()].reduce((a, c) => Math.imul(a ^ c.codePointAt(0), 16777619) >>> 0, 2166136261);
 function elozo(email) { try { const e = JSON.parse(localStorage.getItem(elozoKulcs)); return e?.jegy === jegy(email) ? e.szoveg : ''; } catch { return ''; } }
 function osszeg() {
-  let huf = 0, eur = 0, kerdes = 0;
-  for (const [i, n] of Object.entries(kosar)) { const t = T.get(i), ar = egysegar(t, n); if (t.eur) eur += t.eur * n; else if (ar) huf += ar * n; else kerdes++; }
-  return [huf && `nettó ${ft(huf)}`, eur && `gép ${szam(eur)} EUR-tól`, kerdes && `${kerdes} tétel ára kérdéses`].filter(Boolean).join(' + ').replace(/\s/g, ' ');
+  let huf = 0, eur = 0, kerdes = 0, tol = ' EUR';
+  for (const [i, n] of Object.entries(kosar)) { const t = T.get(i), ar = egysegar(t, n); if (t.eur) { eur += t.eur * n; if (!t.fix) tol = ' EUR-tól'; } else if (ar) huf += ar * n; else kerdes++; }
+  return [huf && `nettó ${ft(huf)}`, eur && `gép ${szam(eur)}${tol}`, kerdes && `${kerdes} tétel ára kérdéses`].filter(Boolean).join(' + ').replace(/\s/g, ' ');
 }
 // Google-táblázat (google/rendeles.gs). Ugyanaz a tartalom ugyanazzal az azonosítóval megy, így az ismételt küldés nem lesz két rendelés.
 let kuldes = {};
@@ -208,8 +208,10 @@ urlap.onsubmit = async ev => {
   const mezok = [...urlap.querySelectorAll('[required]')], rossz = mezok.filter(m => !m.checkValidity());
   mezok.forEach(m => { m.classList.toggle('hibas', rossz.includes(m)); m.setAttribute('aria-invalid', rossz.includes(m)); });
   if (rossz.length) { uzenet.textContent = rossz[0].type === 'checkbox' ? 'Az elküldéshez fogadd el az adatkezelési tájékoztatót.' : 'Töltsd ki a pirossal jelölt mezőket.'; rossz[0].focus(); return; }
-  const f = urlap.elements, szoveg = rendeles(), hely = f.telephely.value;
-  if (!szoveg) { uzenet.textContent = 'Ennyi tétel egyszerre nem fér bele. Küldd el két részletben, vagy hívj minket: ' + tel(A.tel); return; }
+  const f = urlap.elements, teljes = rendeles(), hely = f.telephely.value;
+  // Ami a Mailchimpbe nem fér be, az csak a Google-táblázatba megy tételesen, ezért ott kell megérkeznie
+  const szoveg = teljes || `${A.honap}: ${Object.keys(kosar).length} tétel, a teljes lista a rendelési táblázatban`;
+  if (!teljes && !A.google) { uzenet.textContent = 'Ennyi tétel egyszerre nem fér bele. Küldd el két részletben, vagy hívj minket: ' + tel(A.tel); return; }
   const kesz = rszam => {
     const szam = A.helyek[hely] || A.tel, a = el('a', { href: 'tel:' + szam, textContent: tel(szam) });
     $('#sikerSzoveg').replaceChildren(`Kollégánk hív${A.helyek[hely] ? ` (${hely})` : ''}, és egyezteti veled, mit és mikorra tudunk szállítani. Ha sürgős: `, a, rszam ? `. Rendelésszámod: ${rszam}` : '');
@@ -225,12 +227,12 @@ urlap.onsubmit = async ev => {
   const gomb = urlap.querySelector('[type=submit]'), felirat = gomb.textContent; gomb.disabled = true; gomb.textContent = 'Küldés…'; uzenet.textContent = '';
   const google = A.google ? kuldGoogle({ honap: A.honap, vezeteknev: f.LNAME.value, keresztnev: f.FNAME.value, telefon: f.PHONE.value, email, telephely: hely, megjegyzes: f.megjegyzes.value, gdpr: true, csapda: f.weblap2.value,
     ossz: Object.entries(kosar).reduce((a, [i, n]) => a + (T.get(i).eur ? 0 : (egysegar(T.get(i), n) || 0) * n), 0),
-    tetelek: Object.entries(kosar).map(([i, n]) => { const t = T.get(i); return { db: n, nev: t.nev, sku: t.sku, ar: t.eur ? 0 : egysegar(t, n) || 0, eur: t.eur || 0 }; }) }) : null;
+    tetelek: Object.entries(kosar).map(([i, n]) => { const t = T.get(i); return { db: n, nev: t.nev, sku: t.sku, ar: t.eur ? 0 : egysegar(t, n) || 0, eur: t.eur || 0, fix: !!t.fix }; }) }) : null;
   // Két helyre megy; ha az egyik megkapta, a rendelés nem veszett el
   const [v, g] = await Promise.all([kuld(adat).catch(() => null), google?.catch(() => null)]);
   gomb.disabled = false; gomb.textContent = felirat;
   if (A.google && !g) esemeny('google-hiba');
-  if (g || v?.result === 'success') {
+  if (g || (teljes && v?.result === 'success')) {
     try { localStorage.setItem(elozoKulcs, JSON.stringify({ jegy: jegy(email), szoveg: vag(`${mikor}, ${ossz}: ${szoveg}`) })); } catch {}
     esemeny('ajanlatkeres'); kuldes = {}; kesz(g?.szam); return;
   }

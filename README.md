@@ -5,7 +5,7 @@ Egy fix cím, havonta cserélt kínálat. Minden hónap egy adatfájl: `honapok/
 ## Havi teendő
 
 1. Másold le az előző hónap fájlját, például `honapok/2027-02.json` néven.
-2. Írd át a `termekek`, `gepek`, `hero`, `bevezeto` és `tema` részt. A `tema` a terméklista címe, és a Google-címben is ez áll. Az ár egész szám (`115000`), a százalékot az oldal számolja.
+2. Írd át a `termekek`, `gepek`, `hero`, `bevezeto` és `tema` részt. A `tema` a terméklista címe, és a Google-címben is ez áll. Az ár egész szám (`115000`), a százalékot az oldal számolja. Gépnél az `ar_eur` „-tól” árként jelenik meg, `"ar_fix": true` esetén pontos árként; a `"foto": true` terepi fotót jelent, ennél a kép kitölti a keretet.
 3. Az új képeket tedd a `kepek/` mappába: JPG, fehér háttér. A hátteret a rendszer leveszi.
 4. Ha minden végleges: `"allapot": "kesz"`. A következő hónapot előre is felteheted, csak a hónap elején jelenik meg. Ha már előbb látszódjon: `"megjelenik": "2027-01-28"`; az érvényesség ekkor is a hónap 1-jén kezdődik.
 5. A Facebookra a havi linket tedd ki: `…/2027-02/`. Kiposztolás előtt nézd meg a [Facebook Sharing Debuggerben](https://developers.facebook.com/tools/debug/).

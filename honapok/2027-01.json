@@ -158,8 +158,9 @@
     {
       "nev": "TECNIS 3124",
       "marka": "Tecnoma",
-      "leiras": "Vontatott permetezőgép bevezető áron.",
-      "kep": "tecnis-3124.jpg",
+      "leiras": "3100 literes vontatott permetező 24 méteres szórókerettel, bevezető áron.",
+      "kep": "gep-tecnis-3124.jpg",
+      "foto": true,
       "ar_eur": 48990,
       "ajandek": "400 liter ClinicUp glifozát, 100 hektár kezeléséhez",
       "link": "https://www.ujdonsag.chemicalseed.hu/tecnoma.html"
@@ -167,11 +168,69 @@
     {
       "nev": "TECNIS 2 4524",
       "marka": "Tecnoma",
-      "leiras": "Vontatott permetezőgép bevezető áron.",
-      "kep": "tecnis-4524.jpg",
+      "leiras": "4500 literes vontatott permetező 24 méteres szórókerettel, bevezető áron.",
+      "kep": "gep-tecnis-4524.jpg",
+      "foto": true,
       "ar_eur": 78500,
       "ajandek": "600 liter ClinicUp glifozát, 150 hektár kezeléséhez",
       "link": "https://www.ujdonsag.chemicalseed.hu/tecnoma.html"
+    },
+    {
+      "nev": "SAMBA 241",
+      "marka": "SaMASZ",
+      "leiras": "Hátsó oldalkasza, 2,40 m, 4 tárcsa, 45 LE-től.",
+      "kep": "gep-samba-241.jpg",
+      "foto": true,
+      "ar_eur": 7600,
+      "ar_fix": true,
+      "link": "https://www.ujdonsag.chemicalseed.hu/samasz.html"
+    },
+    {
+      "nev": "KT 301",
+      "marka": "SaMASZ",
+      "leiras": "Hátsó tárcsás kasza, 3,00 m, 7 tárcsa, 95 LE-től.",
+      "kep": "gep-kt-301.jpg",
+      "foto": true,
+      "ar_eur": 12650,
+      "ar_fix": true,
+      "link": "https://www.ujdonsag.chemicalseed.hu/samasz.html"
+    },
+    {
+      "nev": "KDF 302",
+      "marka": "SaMASZ",
+      "leiras": "Frontkasza, 3,00 m, 7 tárcsa, 80 LE-től.",
+      "kep": "gep-kdf-302.jpg",
+      "foto": true,
+      "ar_eur": 14000,
+      "ar_fix": true,
+      "link": "https://www.ujdonsag.chemicalseed.hu/samasz.html"
+    },
+    {
+      "nev": "SpringExpert",
+      "marka": "Rolmako",
+      "leiras": "Mulcsborona, 6–9 m, 5 sor rugós kapa, 90 LE-től.",
+      "kep": "gep-springexpert.jpg",
+      "foto": true,
+      "ar_eur": 18000,
+      "link": "https://www.ujdonsag.chemicalseed.hu/rolmako.html"
+    },
+    {
+      "nev": "U 638",
+      "marka": "Rolmako",
+      "leiras": "Többcélú talajlazító, 2,5–6 m, 7–20 kapa, 100 LE-től.",
+      "kep": "gep-u-638.jpg",
+      "foto": true,
+      "ar_eur": 20600,
+      "link": "https://www.ujdonsag.chemicalseed.hu/rolmako.html"
+    },
+    {
+      "nev": "U 652",
+      "marka": "Rolmako",
+      "leiras": "Rövidtárcsa, 3–6 m, 24–48 tárcsa, 110 LE-től.",
+      "kep": "gep-u-652.jpg",
+      "foto": true,
+      "ar_eur": 12500,
+      "link": "https://www.ujdonsag.chemicalseed.hu/rolmako.html"
     }
   ],
   "tema": "szerszám és műhelyfelszerelés"

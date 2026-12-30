@@ -58,8 +58,8 @@ export function szotar(h, cfg, { vazlat = false, meret = {} } = {}) {
   const vege = `${nev} ${napok}-ig`;
   const tema = h.tema || 'alkatrészek és kiegészítők';
   const cim = `${jelzo} akció: ${tema} | Chemical-Seed`;
-  const leiras = `${jelzo} akció a Chemical-Seednél: ${tema}, ${termekek.length} termék${max ? ` akár ${max}% kedvezménnyel` : ''}${gepek.length ? `, ${gepek[0].marka} gépajánlat` : ''}. ${nagy(vege)} vagy a készlet erejéig.`;
-  const llms = `# Chemical-Seed havi akció\n\n> ${leiras}\n\nEz az oldal minden hónapban megújul, a címe változatlan: ${cfg.cim}/\nAz árak nettó árak (+ ÁFA). Érvényesség: ${ev}. ${vege} vagy a készlet erejéig.\n\n## Termékek\n${termekek.map(t => `- ${`${t.marka} ${t.nev}`.trim()} (${t.cikkszam}): ${t.ar ? ft(t.ar) + ' + ÁFA' : 'ár kérésre'}`).join('\n')}${gepek.length ? `\n\n## Gépek\n${gepek.map(g => `- ${g.marka} ${g.nev}: ${szam(g.ar_eur)} EUR-tól`).join('\n')}` : ''}\n\n## Telephelyek\n${cfg.telephelyek.map(t => t.nev).join(', ')}\n`;
+  const leiras = `${jelzo} akció a Chemical-Seednél: ${tema}, ${termekek.length} termék${max ? ` akár ${max}% kedvezménnyel` : ''}${gepek.length ? `, ${new Intl.ListFormat('hu').format([...new Set(gepek.map(g => g.marka))])} gépajánlat` : ''}. ${nagy(vege)} vagy a készlet erejéig.`;
+  const llms = `# Chemical-Seed havi akció\n\n> ${leiras}\n\nEz az oldal minden hónapban megújul, a címe változatlan: ${cfg.cim}/\nAz árak nettó árak (+ ÁFA). Érvényesség: ${ev}. ${vege} vagy a készlet erejéig.\n\n## Termékek\n${termekek.map(t => `- ${`${t.marka} ${t.nev}`.trim()} (${t.cikkszam}): ${t.ar ? ft(t.ar) + ' + ÁFA' : 'ár kérésre'}`).join('\n')}${gepek.length ? `\n\n## Gépek\n${gepek.map(g => `- ${g.marka} ${g.nev}: ${szam(g.ar_eur)} ${eur(g)}`).join('\n')}` : ''}\n\n## Telephelyek\n${cfg.telephelyek.map(t => t.nev).join(', ')}\n`;
   return { h, cfg, vazlat, meret, ev, ho, nev, jelzo, napok, termekek, gepek, max, vege, tema, cim, leiras, llms, szin: h.szin || cfg.alapszin };
 }
 
@@ -119,12 +119,15 @@ const termek = s => (t, i) => `<li class="termek${t.kiemelt ? ' kiemelt' : ''}" 
   ${hozzaad(t.id, t.nev)}
 </li>`;
 
-const gep = s => g => `<article class="gep">
+// Úgy osztja be a gépeket, hogy ne maradjon félig üres sor: előbb a nagyok kettesével, utána hármasával
+const nagyok = n => n % 3 === 1 ? Math.min(4, n) : n % 3;
+const eur = g => g.ar_fix ? 'EUR' : 'EUR-tól';
+const gep = s => (g, i) => `<article class="gep${i < nagyok(s.gepek.length) ? ' nagy' : ''}${g.foto ? ' foto' : ''}">
   ${kep(s, g.kep, `${g.marka} ${g.nev}`, 'loading="lazy"')}
   <div>
     <h3>${e(g.marka)} ${e(g.nev)}</h3>
     <p>${e(g.leiras)}</p>
-    <p class="ar"><b>${szam(g.ar_eur)}</b> <small>EUR-tól</small></p>
+    <p class="ar"><b>${szam(g.ar_eur)}</b> <small>${eur(g)}</small></p>
     ${g.ajandek ? `<p class="plusz">${ikon('ajandek')} Ajándék: ${e(g.ajandek)}</p>` : ''}
     <div class="gombok">${hozzaad(g.id, g.nev)}${g.link ? `<a href="${e(g.link)}" target="_blank" rel="noopener">A gép részletei</a>` : ''}</div>
   </div>
@@ -135,7 +138,7 @@ export function oldal(s) {
   const kliens = {
     honap: s.h.id, napok: s.napok, nev: s.nev, vazlat: s.vazlat, goatcounter: cfg.goatcounter, mc: cfg.mailchimp, google: cfg.googleRendeles, tel: cfg.telefon.alkatresz, vetulet: VETULET, pontok: cfg.telephelyek.map(t => [t.nev, t.lat, t.lon]), helyek: Object.fromEntries(cfg.telephelyek.filter(t => t.telefon).map(t => [t.nev, t.telefon])),
     termekek: [...s.termekek.map(t => ({ id: t.id, nev: `${t.marka} ${t.nev}`.trim(), sku: t.cikkszam, kat: t.kategoria, kep: kepUt(t.kep), info: t.info, ar: t.ar, regi: t.regi, menny: t.mennyisegi, szazalek: t.szazalek, kiemelt: t.kiemelt, feltetel: t.feltetel, ajandek: t.ajandek && { nev: t.ajandek.nev, kep: kepUt(t.ajandek.kep) } })),
-      ...s.gepek.map(g => ({ id: g.id, nev: `${g.marka} ${g.nev}`, sku: 'gép', kat: 'gep', kep: kepUt(g.kep), eur: g.ar_eur, ajandek: g.ajandek && { nev: g.ajandek } }))],
+      ...s.gepek.map(g => ({ id: g.id, nev: `${g.marka} ${g.nev}`, sku: 'gép', kat: 'gep', kep: kepUt(g.kep), eur: g.ar_eur, fix: g.ar_fix, ajandek: g.ajandek && { nev: g.ajandek } }))],
   };
   return `<!DOCTYPE html>
 <html lang="hu">
