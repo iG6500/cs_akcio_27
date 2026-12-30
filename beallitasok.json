@@ -8,30 +8,34 @@
     "gep": "+36306990624"
   },
   "mailchimp": {
-    "action": "https://xtratech.us18.list-manage.com/subscribe/post-json?u=859ff0560bf14ca6c051f7f8e&id=4774a6baa8&f_id=00d2a8e6f0",
-    "tag": "3056008",
+    "action": "https://xtratech.us18.list-manage.com/subscribe/post-json?u=859ff0560bf14ca6c051f7f8e&id=4774a6baa8&f_id=00dea8e6f0",
+    "tag": "3056162",
     "csapda": "b_859ff0560bf14ca6c051f7f8e_4774a6baa8",
     "telephelyMezo": "MMERGE18",
     "erdeklodesMezo": "MMERGE19",
     "termekMezo": "MMERGE22",
-    "gdprMezo": "MMERGE11"
+    "gdprMezo": "MMERGE11",
+    "idoMezo": "RENDIDO",
+    "osszegMezo": "RENDOSSZ",
+    "megjegyzesMezo": "RENDMEGJ",
+    "elozoMezo": "RENDEL2"
   },
   "kategoriak": {
     "alkatresz": {
       "nev": "Gépalkatrész",
-      "mailchimp": "Gépalkatrészek"
+      "mailchimp": "Egyéb"
     },
     "elektromos": {
       "nev": "Elektromos",
-      "mailchimp": "Gépalkatrészek"
+      "mailchimp": "Egyéb"
     },
     "abroncs": {
       "nev": "Abroncs",
-      "mailchimp": "Gumiabroncsok"
+      "mailchimp": "Egyéb"
     },
     "kenoanyag": {
       "nev": "Olaj és folyadék",
-      "mailchimp": "Kenőanyagok & olajok"
+      "mailchimp": "Szerelési anyagok & olajok"
     },
     "szerszam": {
       "nev": "Szerszám",
@@ -39,19 +43,19 @@
     },
     "muhely": {
       "nev": "Műhelyfelszerelés",
-      "mailchimp": "Szerszám"
+      "mailchimp": "Műhelyfelszerelés"
     },
     "vedelem": {
       "nev": "Munkavédelem",
-      "mailchimp": "Szerszám"
+      "mailchimp": "Munavédelem"
     },
     "merch": {
       "nev": "JCB ruházat, ajándék",
-      "mailchimp": "Merchandise"
+      "mailchimp": "Egyéb"
     },
     "gep": {
       "nev": "Gép",
-      "mailchimp": "TECNOMA gépek"
+      "mailchimp": "Egyéb"
     }
   },
   "telephelyek": [
