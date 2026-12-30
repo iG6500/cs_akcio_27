@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 concurrency:
@@ -28,6 +29,20 @@ jobs:
         env:
           OLDAL_CIM: ${{ steps.cim.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v3
-        with: { path: dist }
+        with:
+          path: dist
+          name: oldal-${{ github.run_attempt }} # újraindításkor se legyen két azonos nevű csomag
+      # A feltöltött csomag néha pár másodperc késéssel jelenik meg a GitHub listájában
+      - run: |
+          for i in $(seq 24); do
+            n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=oldal-$GITHUB_RUN_ATTEMPT" --jq .total_count || echo 0)
+            [ "$n" = 1 ] && exit 0
+            sleep 5
+          done
+          echo 'A csomag két perc után sem látszik, a közzététel ettől még megpróbálja.'
+        env:
+          GH_TOKEN: ${{ github.token }}
       - id: pages
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: oldal-${{ github.run_attempt }}
