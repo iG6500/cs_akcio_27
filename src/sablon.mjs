@@ -56,11 +56,13 @@ export function szotar(h, cfg, { vazlat = false, meret = {} } = {}) {
   const gepek = h.gepek.map(g => ({ ...g, id: 'gep-' + slug(g.nev) }));
   const max = Math.max(0, ...termekek.map(t => t.szazalek));
   const vege = `${nev} ${napok}-ig`;
+  // "indul": a hónap elseje előtt is kezdődhet az akció
+  const [iEv, iHo, iNap] = (h.indul || h.id + '-01').split('-').map(Number), tol = `${iEv}. ${HO[iHo - 1]} ${iNap}. és ${iEv === ev ? '' : ev + '. '}${nev} ${napok}. között`;
   const tema = h.tema || 'alkatrészek és kiegészítők';
   const cim = `${jelzo} akció: ${tema} | Chemical-Seed`;
   const leiras = `${jelzo} akció a Chemical-Seednél: ${tema}, ${termekek.length} termék${max ? ` akár ${max}% kedvezménnyel` : ''}${gepek.length ? `, ${gepek[0].marka} gépajánlat` : ''}. ${nagy(vege)} vagy a készlet erejéig.`;
   const llms = `# Chemical-Seed havi akció\n\n> ${leiras}\n\nEz az oldal minden hónapban megújul, a címe változatlan: ${cfg.cim}/\nAz árak nettó árak (+ ÁFA). Érvényesség: ${ev}. ${vege} vagy a készlet erejéig.\n\n## Termékek\n${termekek.map(t => `- ${`${t.marka} ${t.nev}`.trim()} (${t.cikkszam}): ${t.ar ? ft(t.ar) + ' + ÁFA' : 'ár kérésre'}`).join('\n')}${gepek.length ? `\n\n## Gépek\n${gepek.map(g => `- ${g.marka} ${g.nev}: ${szam(g.ar_eur)} EUR-tól`).join('\n')}` : ''}\n\n## Telephelyek\n${cfg.telephelyek.map(t => t.nev).join(', ')}\n`;
-  return { h, cfg, vazlat, meret, ev, ho, nev, jelzo, napok, termekek, gepek, max, vege, tema, cim, leiras, llms, szin: h.szin || cfg.alapszin };
+  return { h, cfg, vazlat, meret, ev, ho, nev, jelzo, napok, termekek, gepek, max, vege, tol, tema, cim, leiras, llms, szin: h.szin || cfg.alapszin };
 }
 
 const fej = (s, ogUrl) => `<meta charset="utf-8">
@@ -216,7 +218,7 @@ ${s.gepek.length ? `
 </div></section>
 </main>
 <footer><div class="keret">
-  <p>${e(cfg.ceg)}. A képek illusztrációk. Az ajánlat ${s.ev}. ${s.nev} 1. és ${s.napok}. között vagy a készlet erejéig érvényes.</p>
+  <p>${e(cfg.ceg)}. A képek illusztrációk. Az ajánlat ${s.tol} vagy a készlet erejéig érvényes.</p>
   <p><a href="${cfg.adatkezeles}" target="_blank" rel="noopener">Adatkezelési tájékoztató</a> <a href="https://www.chemicalseed.hu/">chemicalseed.hu</a></p>
 </div></footer>
 
