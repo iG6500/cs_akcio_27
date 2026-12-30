@@ -100,7 +100,7 @@ function ellenoriz(a) {
   const r = { azonosito: sz(a.azonosito, 60), honap: sz(a.honap, 7), vezeteknev: sz(a.vezeteknev, 60), keresztnev: sz(a.keresztnev, 60), telefon: sz(a.telefon, 40),
     email: sz(a.email, 121), telephely: sz(a.telephely, 40), megjegyzes: sz(a.megjegyzes, 200), ossz: penz(a.ossz) };
   const t = Array.isArray(a.tetelek) ? a.tetelek : [];
-  r.tetelek = t.slice(0, 100).map(x => ({ db: Math.floor(Number(x && x.db)), nev: sz(x && x.nev, 140), sku: sz(x && x.sku, 40), ar: penz(x && x.ar), eur: penz(x && x.eur) }));
+  r.tetelek = t.slice(0, 100).map(x => ({ db: Math.floor(Number(x && x.db)), nev: sz(x && x.nev, 140), sku: sz(x && x.sku, 40), ar: penz(x && x.ar), eur: penz(x && x.eur), fix: !!(x && x.fix) }));
   const jo = a.gdpr === true && r.azonosito.length >= 8 && /^20\d\d-(0[1-9]|1[0-2])$/.test(r.honap) && r.vezeteknev && r.keresztnev && /\d.*\d.*\d.*\d/.test(r.telefon) && emailJo(r.email)
     && Object.prototype.hasOwnProperty.call(CIMZETTEK, r.telephely) && t.length >= 1 && t.length <= 100 && r.tetelek.every(x => x.db >= 1 && x.db <= 99 && x.nev);
   return jo ? r : null;
@@ -154,7 +154,7 @@ function belefer(email) {
 }
 
 function ezres(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ' '); }
-function tetelSzoveg(x) { return `${x.db} db ${x.nev}${x.sku ? ` (${x.sku})` : ''}${x.eur ? `, ${ezres(x.eur)} EUR-tól/db` : x.ar ? `, ${ezres(x.ar)} Ft/db` : ', ára kérdéses'}`; }
+function tetelSzoveg(x) { return `${x.db} db ${x.nev}${x.sku ? ` (${x.sku})` : ''}${x.eur ? `, ${ezres(x.eur)} EUR${x.fix ? '' : '-tól'}/db` : x.ar ? `, ${ezres(x.ar)} Ft/db` : ', ára kérdéses'}`; }
 function html(s) { return String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`); }
 
 function ertesit(r, szam, sajatCim) {

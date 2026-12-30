@@ -3,7 +3,7 @@
 //   npm run elonezet -- --honap 2027-02 egy vázlat megnézése (nem indexelhető, nem küld űrlapot)
 import fs from 'node:fs';
 import path from 'node:path';
-import { bongeszo, kivag, szelesseg } from './kepek.mjs';
+import { bongeszo, foto, kivag, szelesseg } from './kepek.mjs';
 import { oldal, megosztoOldal, megosztoKep, szotar } from './sablon.mjs';
 
 const arg = n => { const i = process.argv.indexOf('--' + n); return i < 0 ? null : process.argv[i + 1] || true; };
@@ -42,6 +42,7 @@ for (const t of akt.termekek) {
   if (t.mennyisegi && !(t.mennyisegi.db > 1 && t.mennyisegi.ar < t.ar)) hiba(`${n}: a mennyiségi ár legyen kisebb az akciósnál, a db pedig legalább 2`);
   if (t.regi && !(t.ar < t.regi)) hiba(`${n}: a régi ár nem magasabb az akciósnál`);
 }
+for (const g of akt.gepek) if (!g.nev || !g.marka || !g.leiras || !g.kep || !Number.isInteger(g.ar_eur)) hiba(`${akt.id} / ${g.nev || 'gép'}: kell név, márka, leírás, kép és egész számos ar_eur`);
 const kepek = [...new Set([...akt.termekek.flatMap(t => [t.kep, t.ajandek?.kep]), ...akt.gepek.map(g => g.kep), ...akt.hero].filter(Boolean))];
 for (const k of kepek) if (!fs.existsSync('kepek/' + k)) hiba(`hiányzó kép: kepek/${k}`);
 
@@ -50,7 +51,10 @@ fs.cpSync('public', 'dist', { recursive: true });
 fs.mkdirSync('dist/img'); fs.mkdirSync('dist/og');
 const b = await bongeszo(), page = await b.newPage();
 const meret = {};
-for (const k of kepek) meret[k] = await kivag(page, 'kepek/' + k, `dist/img/${path.parse(k).name}.webp`, akt.gepek.some(g => g.kep === k) ? 1092 : 720, cfg.atlatszo_belso.includes(k));
+for (const k of kepek) {
+  const g = akt.gepek.find(g => g.kep === k), ki = `dist/img/${path.parse(k).name}.webp`;
+  meret[k] = g?.foto ? await foto(page, 'kepek/' + k, ki) : await kivag(page, 'kepek/' + k, ki, g ? 1092 : 720, cfg.atlatszo_belso.includes(k));
+}
 
 const beagyaz = f => `data:${{ webp: 'image/webp', woff2: 'font/woff2', png: 'image/png' }[f.split('.').pop()]};base64,${fs.readFileSync('dist/' + f, 'base64')}`;
 const betuk = [['latin', 'U+0-FF'], ['latin-ext', 'U+100-2FF']].map(([n, r]) => [beagyaz(`betuk/sofia-sans-extra-condensed-${n}-wght-normal.woff2`), r]);

@@ -51,6 +51,18 @@ export async function kivag(page, be, ki, max = 720, belso = false) {
   return { w, h };
 }
 
+// Terepi fotó: nincs mit kivágni, csak 16:10-re vágja és WebP-be menti.
+export async function foto(page, be, ki, w = 960, h = 600) {
+  const url = await page.evaluate(async ([src, w, h]) => {
+    const img = new Image(); img.src = src; await img.decode();
+    const k = Math.max(w / img.width, h / img.height), c = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = c.getContext('2d');
+    x.imageSmoothingQuality = 'high'; x.drawImage(img, (w - img.width * k) / 2, (h - img.height * k) / 2, img.width * k, img.height * k);
+    return c.toDataURL('image/webp', .8);
+  }, ['data:image/jpeg;base64,' + fs.readFileSync(be, 'base64'), w, h]);
+  fs.writeFileSync(ki, Buffer.from(url.split(',')[1], 'base64'));
+  return { w, h };
+}
+
 // Megméri a szövegek szélességét 1 képpontos betűméretre vetítve, hogy a cím minden hónapban kitöltse a helyét.
 export async function szelesseg(page, betu, szovegek) {
   return page.evaluate(async ([src, sz]) => {
