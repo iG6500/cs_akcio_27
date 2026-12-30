@@ -13,6 +13,7 @@ const CIMZETTEK = {
   'Kaba': 'rendeleskaba@chemicalseed.hu',
   'Kaposvár': 'rendeleskaposvar@chemicalseed.hu',
   'Pápa': 'rendelespapa@chemicalseed.hu',
+  'Debrecen': 'rendeles@chemicalseed.hu',
 };
 // Aki minden rendelésről másolatot kap. Üresen hagyható.
 const MASOLAT = '';
@@ -28,6 +29,7 @@ const TELEFON = {
   'Kaba': '+36303732631',
   'Kaposvár': '+36303731482',
   'Pápa': '+36307108904',
+  'Debrecen': '+36309232465',
 };
 
 // ---- Innen nem kell módosítani ----
@@ -86,7 +88,7 @@ function doPost(e) {
 }
 
 /** Böngészőben megnyitva ennyit mutat: így látszik, hogy él. */
-function doGet() { return valasz({ ok: true, szolgaltatas: 'rendeles' }); }
+function doGet() { return valasz({ ok: true, szolgaltatas: 'rendeles', telephelyek: Object.keys(CIMZETTEK) }); }
 
 function valasz(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function emailJo(s) { return /^[^\s@<>,;:"()]+@[^\s@<>,;:"()]+\.[a-z]{2,}$/i.test(s) && s.length <= 120; }
