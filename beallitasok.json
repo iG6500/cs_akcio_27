@@ -52,6 +52,8 @@
   "telephelyek": [
     {
       "nev": "Debrecen",
+      "telefon": "+36309232465",
+      "email": "rendeles@chemicalseed.hu",
       "lat": 47.53,
       "lon": 21.63,
       "felirat": "fent"
