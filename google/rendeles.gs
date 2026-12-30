@@ -16,6 +16,8 @@ const CIMZETTEK = {
 };
 // Aki minden rendelésről másolatot kap. Üresen hagyható.
 const MASOLAT = '';
+// Eddig az időpontig a telephelyek nem kapnak levelet: az értesítés a szkript tulajdonosának megy. Magyar idő szerint.
+const INDULAS = '2027-01-01T00:00:00+01:00';
 // Kapjon-e a vevő automatikus visszaigazolást
 const VISSZAIGAZOLAS = true;
 
@@ -107,6 +109,7 @@ function ellenoriz(a) {
 function rogzit(r, probaCim) {
   const zar = LockService.getScriptLock();
   zar.waitLock(10000);
+  const proba_ = probaido();
   let lap, sor, szam;
   const tar = PropertiesService.getScriptProperties();
   try {
@@ -131,14 +134,17 @@ function rogzit(r, probaCim) {
   } finally { zar.releaseLock(); }
   // A rendelés innentől megvan: ha a levél nem megy el, a táblázatban látszik, és a vevő nem kap hibát
   let allapot;
-  try { ertesit(r, szam, probaCim); allapot = 'Elküldve'; } catch (h) { allapot = 'NEM MENT EL: ' + (h && h.message || h); console.error(allapot); }
+  try { ertesit(r, szam, probaCim || (proba_ ? tulajdonos() : '')); allapot = !probaCim && proba_ ? 'Csak a tulajdonosnak (indulás előtt)' : 'Elküldve'; } catch (h) { allapot = 'NEM MENT EL: ' + (h && h.message || h); console.error(allapot); }
   if (VISSZAIGAZOLAS) {
     // Az utolsó 20 levelet a telephelyeknek tartjuk fenn
-    try { if (MailApp.getRemainingDailyQuota() > 20) visszaigazol(r, szam); else allapot += ', vevőnek nem (napi keret)'; } catch (h) { allapot += ', vevőnek nem'; console.error(h); }
+    try { if (MailApp.getRemainingDailyQuota() > 20) visszaigazol(r, szam, proba_); else allapot += ', vevőnek nem (napi keret)'; } catch (h) { allapot += ', vevőnek nem'; console.error(h); }
   }
   try { lap.getRange(sor, 13).setValue(allapot); } catch (h) { console.error(h); }
   return { ok: true, szam };
 }
+
+function probaido() { return Date.now() < Date.parse(INDULAS); }
+function tulajdonos() { return Session.getEffectiveUser().getEmail(); }
 
 function belefer(email) {
   const t = CacheService.getScriptCache(), a = 'c:' + email.toLowerCase(), b = 'mind', x = Number(t.get(a) || 0), y = Number(t.get(b) || 0);
@@ -151,27 +157,28 @@ function ezres(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ' '); }
 function tetelSzoveg(x) { return `${x.db} db ${x.nev}${x.sku ? ` (${x.sku})` : ''}${x.eur ? `, ${ezres(x.eur)} EUR-tól/db` : x.ar ? `, ${ezres(x.ar)} Ft/db` : ', ára kérdéses'}`; }
 function html(s) { return String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`); }
 
-function ertesit(r, szam, probaCim) {
-  const cimzett = probaCim || CIMZETTEK[r.telephely], nev = `${r.vezeteknev} ${r.keresztnev}`, link = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('tabla')).getUrl();
+function ertesit(r, szam, sajatCim) {
+  // Ha van sajatCim, a levél csak oda megy, a telephelynek és a másolatnak nem
+  const cimzett = sajatCim || CIMZETTEK[r.telephely], nev = `${r.vezeteknev} ${r.keresztnev}`, link = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('tabla')).getUrl();
   const adatok = [['Név', nev], ['Telefon', r.telefon], ['E-mail', r.email], ['Telephely', r.telephely], ['Megjegyzés', r.megjegyzes || '–'], ['Nettó összesen', r.ossz ? ezres(r.ossz) + ' Ft' : 'telefonon']];
-  const level = { to: cimzett, replyTo: r.email, name: FELADO + ' akció', subject: `Új rendelés ${szam}: ${nev}, ${r.telephely}`,
+  const level = { to: cimzett, replyTo: r.email, name: FELADO + ' akció', subject: `${sajatCim ? 'CSAK NEKED, a telephely nem kapta meg: ' : ''}Új rendelés ${szam}: ${nev}, ${r.telephely}`,
     body: `Hívd vissza: ${r.telefon}\n\n${adatok.map(x => x.join(': ')).join('\n')}\n\nTermékek:\n${r.tetelek.map(tetelSzoveg).join('\n')}\n\nTáblázat: ${link}`,
     htmlBody: `<div style="font:16px/1.5 Arial,sans-serif;color:#111;max-width:600px"><p style="background:#f9b115;padding:14px 18px;margin:0;font-size:20px"><b>Új rendelés: ${html(szam)}</b></p>
 <p>Hívd vissza: <a href="tel:${html(r.telefon.replace(/[^\d+]/g, ''))}"><b>${html(r.telefon)}</b></a></p>
 <table cellpadding="4">${adatok.map(([a, b]) => `<tr><td style="color:#555">${a}</td><td><b>${html(b)}</b></td></tr>`).join('')}</table>
 <p><b>Termékek</b></p><ul>${r.tetelek.map(x => `<li>${html(tetelSzoveg(x))}</li>`).join('')}</ul>
 <p><a href="${html(link)}">Megnyitom a táblázatot</a>, és ott átállítom az állapotát.</p></div>` };
-  if (MASOLAT && !probaCim) level.cc = MASOLAT;
+  if (MASOLAT && !sajatCim) level.cc = MASOLAT;
   MailApp.sendEmail(level);
 }
 
 /** Szándékosan nincs benne a vevő által beírt szöveg, hogy a címet ne lehessen kéretlen üzenetek küldésére használni. */
-function visszaigazol(r, szam) {
+function visszaigazol(r, szam, proba_) {
   const db = r.tetelek.reduce((a, x) => a + x.db, 0), tel = TELEFON[r.telephely];
   const sorok = [`Megkaptuk az összeállításodat (${db} db termék${r.ossz ? `, nettó ${ezres(r.ossz)} Ft` : ''}).`,
     `Rendelésszám: ${szam}`, 'Kollégánk hamarosan hív, és egyezteti veled, mit és mikorra tudunk szállítani. Most még nem kell fizetned.', `Ha sürgős, hívj minket: ${tel}`,
     'Ha nem te küldted, hagyd figyelmen kívül ezt a levelet.'];
-  MailApp.sendEmail({ to: r.email, replyTo: CIMZETTEK[r.telephely], name: FELADO, subject: `Megkaptuk a rendelésed (${szam})`,
+  MailApp.sendEmail({ to: r.email, replyTo: proba_ ? tulajdonos() : CIMZETTEK[r.telephely], name: FELADO, subject: `Megkaptuk a rendelésed (${szam})`,
     body: `Szia!\n\n${sorok.join('\n\n')}\n\nChemical-Seed Kft.`,
     htmlBody: `<div style="font:16px/1.5 Arial,sans-serif;color:#111;max-width:600px"><p>Szia!</p>${sorok.map(x => `<p>${html(x)}</p>`).join('')}<p>Chemical-Seed Kft.</p></div>` });
 }
