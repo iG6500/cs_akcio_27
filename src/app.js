@@ -180,17 +180,33 @@ function kuld(adat) {
   });
 }
 // A Mailchimp szöveges mezője 255 karakteres: ha a nevek nem férnek bele, darabszám és cikkszám megy.
-function rendeles(megj) {
-  const t = Object.entries(kosar).map(([i, n]) => [n, T.get(i)]), veg = megj ? ' | ' + megj : '', hossz = s => new TextEncoder().encode(s).length;
+const hossz = s => new TextEncoder().encode(s).length;
+const vag = s => { while (hossz(s) > 255) s = s.slice(0, -1); return s; };
+function rendeles() {
+  const t = Object.entries(kosar).map(([i, n]) => [n, T.get(i)]);
   const rovid = x => x.eur ? x.nev : x.sku;
-  return [t.map(([n, x]) => `${n}x ${x.nev}${x.eur ? '' : ` (${x.sku})`}`), t.map(([n, x]) => `${n}x ${rovid(x)}`)].map(l => `${A.honap}: ${l.join('; ')}${veg}`).find(s => hossz(s) <= 255);
+  return [t.map(([n, x]) => `${n}x ${x.nev}${x.eur ? '' : ` (${x.sku})`}`), t.map(([n, x]) => `${n}x ${rovid(x)}`)].map(l => `${A.honap}: ${l.join('; ')}`).find(s => hossz(s) <= 255);
+}
+// Az előző rendelés csak ebben a böngészőben ismert. Ugyanahhoz az e-mail-címhez küldjük el, a címből csak ellenőrző számot tárolunk.
+const elozoKulcs = 'cs-elozo-rendeles', jegy = s => [...s.trim().toLowerCase()].reduce((a, c) => Math.imul(a ^ c.codePointAt(0), 16777619) >>> 0, 2166136261);
+function elozo(email) { try { const e = JSON.parse(localStorage.getItem(elozoKulcs)); return e?.jegy === jegy(email) ? e.szoveg : ''; } catch { return ''; } }
+function osszeg() {
+  let huf = 0, eur = 0, kerdes = 0;
+  for (const [i, n] of Object.entries(kosar)) { const t = T.get(i), ar = egysegar(t, n); if (t.eur) eur += t.eur * n; else if (ar) huf += ar * n; else kerdes++; }
+  return [huf && `nettó ${ft(huf)}`, eur && `gép ${szam(eur)} EUR-tól`, kerdes && `${kerdes} tétel ára kérdéses`].filter(Boolean).join(' + ').replace(/\s/g, ' ');
+}
+// Vegyes összeállításnál az a terméktípus megy, amelyikből a legnagyobb értékben kér
+function fokat() {
+  const e = {};
+  for (const [i, n] of Object.entries(kosar)) { const t = T.get(i), k = A.kat[t.kat]; e[k] = (e[k] || 0) + (egysegar(t, n) || 0) * n; }
+  return Object.entries(e).sort((a, b) => b[1] - a[1])[0][0];
 }
 urlap.onsubmit = async ev => {
   ev.preventDefault();
   const mezok = [...urlap.querySelectorAll('[required]')], rossz = mezok.filter(m => !m.checkValidity());
   mezok.forEach(m => { m.classList.toggle('hibas', rossz.includes(m)); m.setAttribute('aria-invalid', rossz.includes(m)); });
   if (rossz.length) { uzenet.textContent = rossz[0].type === 'checkbox' ? 'Az elküldéshez fogadd el az adatkezelési tájékoztatót.' : 'Töltsd ki a pirossal jelölt mezőket.'; rossz[0].focus(); return; }
-  const f = urlap.elements, szoveg = rendeles(f.megjegyzes.value.trim()), hely = f.telephely.value;
+  const f = urlap.elements, szoveg = rendeles(), hely = f.telephely.value;
   if (!szoveg) { uzenet.textContent = 'Ennyi tétel egyszerre nem fér bele. Küldd el két részletben, vagy hívj minket: ' + tel(A.tel); return; }
   const kesz = () => {
     const szam = A.helyek[hely] || A.tel, a = el('a', { href: 'tel:' + szam, textContent: tel(szam) });
@@ -198,14 +214,19 @@ urlap.onsubmit = async ev => {
     kosar = {}; frissit(); urlap.reset(); f.telephely.value = hivo; lap(2); $('#siker').focus();
   };
   if (A.vazlat) { kesz(); $('#sikerSzoveg').append(' (Tervvázlat: valójában nem küldtünk adatot.)'); return; }
-  const kat = [...new Set(Object.keys(kosar).map(i => A.kat[T.get(i).kat]))];
+  const mikor = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Budapest', dateStyle: 'short', timeStyle: 'short' }).format(new Date()), ossz = osszeg(), email = f.EMAIL.value;
+  // Üres mező helyett „–” megy, hogy egy korábbi rendelés adata ne maradjon ott
   const adat = new URLSearchParams({ LNAME: f.LNAME.value, FNAME: f.FNAME.value, EMAIL: f.EMAIL.value, PHONE: f.PHONE.value,
-    [A.mc.telephelyMezo]: hely, [A.mc.erdeklodesMezo]: kat.length === 1 ? kat[0] : 'Az egész akció érdekel',
-    [A.mc.termekMezo]: szoveg, [A.mc.gdprMezo]: 'Igen', tags: A.mc.tag, [A.mc.csapda]: '' });
+    [A.mc.telephelyMezo]: hely, [A.mc.erdeklodesMezo]: fokat(),
+    [A.mc.termekMezo]: szoveg, [A.mc.gdprMezo]: 'Igen',
+    [A.mc.idoMezo]: mikor, [A.mc.osszegMezo]: ossz, [A.mc.megjegyzesMezo]: f.megjegyzes.value.trim() || '–', [A.mc.elozoMezo]: elozo(email) || '–', tags: A.mc.tag, [A.mc.csapda]: '' });
   const gomb = urlap.querySelector('[type=submit]'), felirat = gomb.textContent; gomb.disabled = true; gomb.textContent = 'Küldés…'; uzenet.textContent = '';
   const v = await kuld(adat).catch(() => null);
   gomb.disabled = false; gomb.textContent = felirat;
-  if (v?.result === 'success') { esemeny('ajanlatkeres'); kesz(); return; }
+  if (v?.result === 'success') {
+    try { localStorage.setItem(elozoKulcs, JSON.stringify({ jegy: jegy(email), szoveg: vag(`${mikor}, ${ossz}: ${szoveg}`) })); } catch {}
+    esemeny('ajanlatkeres'); kesz(); return;
+  }
   esemeny('urlap-hiba');
   // Hálózati vagy Mailchimp-hiba: nem állítjuk, hogy megkaptuk, és a lista megmarad.
   uzenet.textContent = 'Az összeállítás nem ment át. Próbáld újra, vagy hívj minket: ' + tel(A.tel);
