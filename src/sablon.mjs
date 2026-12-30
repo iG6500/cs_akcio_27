@@ -52,14 +52,15 @@ function szetszor(lista, mag) {
 export function szotar(h, cfg, { vazlat = false, meret = {} } = {}) {
   const [ev, ho] = h.id.split('-').map(Number), nev = HO[ho - 1], jelzo = nagy(nev) + 'i';
   const napok = new Date(ev, ho, 0).getDate();
-  const termekek = h.termekek.map(t => ({ ...t, id: slug(t.cikkszam), szazalek: t.regi ? Math.round((1 - t.ar / t.regi) * 100) : 0 }));
+  const termekek = h.termekek.map(t => ({ marka: '', ...t, id: slug(t.cikkszam), szazalek: t.regi ? Math.round((1 - t.ar / t.regi) * 100) : 0 }));
   const gepek = h.gepek.map(g => ({ ...g, id: 'gep-' + slug(g.nev) }));
   const max = Math.max(0, ...termekek.map(t => t.szazalek));
   const vege = `${nev} ${napok}-ig`;
-  const cim = `${jelzo} akció: alkatrészek és gépek | Chemical-Seed`;
-  const leiras = `${jelzo} akció a Chemical-Seednél: ${termekek.length} alkatrész és kiegészítő${max ? ` akár ${max}% kedvezménnyel` : ''}${gepek.length ? `, ${gepek[0].marka} gépajánlat` : ''}. ${nagy(vege)} vagy a készlet erejéig.`;
-  const llms = `# Chemical-Seed havi akció\n\n> ${leiras}\n\nEz az oldal minden hónapban megújul, a címe változatlan: ${cfg.cim}/\nAz árak nettó árak (+ ÁFA). Érvényesség: ${ev}. ${vege} vagy a készlet erejéig.\n\n## Termékek\n${termekek.map(t => `- ${t.marka} ${t.nev} (${t.cikkszam}): ${t.ar ? ft(t.ar) + ' + ÁFA' : 'ár kérésre'}`).join('\n')}\n\n## Gépek\n${gepek.map(g => `- ${g.marka} ${g.nev}: ${szam(g.ar_eur)} EUR-tól`).join('\n')}\n\n## Telephelyek\n${cfg.telephelyek.map(t => t.nev).join(', ')}\n`;
-  return { h, cfg, vazlat, meret, ev, ho, nev, jelzo, napok, termekek, gepek, max, vege, cim, leiras, llms, szin: h.szin || cfg.alapszin };
+  const tema = h.tema || 'alkatrészek és kiegészítők';
+  const cim = `${jelzo} akció: ${tema} | Chemical-Seed`;
+  const leiras = `${jelzo} akció a Chemical-Seednél: ${tema}, ${termekek.length} termék${max ? ` akár ${max}% kedvezménnyel` : ''}${gepek.length ? `, ${gepek[0].marka} gépajánlat` : ''}. ${nagy(vege)} vagy a készlet erejéig.`;
+  const llms = `# Chemical-Seed havi akció\n\n> ${leiras}\n\nEz az oldal minden hónapban megújul, a címe változatlan: ${cfg.cim}/\nAz árak nettó árak (+ ÁFA). Érvényesség: ${ev}. ${vege} vagy a készlet erejéig.\n\n## Termékek\n${termekek.map(t => `- ${`${t.marka} ${t.nev}`.trim()} (${t.cikkszam}): ${t.ar ? ft(t.ar) + ' + ÁFA' : 'ár kérésre'}`).join('\n')}\n\n## Gépek\n${gepek.map(g => `- ${g.marka} ${g.nev}: ${szam(g.ar_eur)} EUR-tól`).join('\n')}\n\n## Telephelyek\n${cfg.telephelyek.map(t => t.nev).join(', ')}\n`;
+  return { h, cfg, vazlat, meret, ev, ho, nev, jelzo, napok, termekek, gepek, max, vege, tema, cim, leiras, llms, szin: h.szin || cfg.alapszin };
 }
 
 const fej = (s, ogUrl) => `<meta charset="utf-8">
@@ -149,10 +150,10 @@ ${fej(s, cfg.cim + '/')}
 <script type="application/ld+json">${strukturalt(s)}</script>
 </head>
 <body>
-${s.vazlat ? '<p class="vazlat">Tervvázlat mintaadatokkal. Az árak és az érvényesség nem élő ajánlat, az űrlap nem küld adatot.</p>' : ''}
+${s.vazlat ? '<p class="vazlat">Tervvázlat. Az árak és az érvényesség még nem élő ajánlat, az űrlap nem küld adatot.</p>' : ''}
 <header class="fejlec"><div class="keret">
   <a class="logo" href="https://www.chemicalseed.hu/" aria-label="Chemical-Seed főoldal"><img src="logo.png" width="137" height="44" alt="Chemical-Seed"></a>
-  <nav aria-label="Oldalon belül"><a href="#termekek">Alkatrészek</a>${s.gepek.length ? '<a href="#gepek">Gépek</a>' : ''}</nav>
+  <nav aria-label="Oldalon belül"><a href="#termekek">Termékek</a>${s.gepek.length ? '<a href="#gepek">Gépek</a>' : ''}</nav>
   <label class="kereso">${ikon('kereso')}<input type="search" id="kereso" placeholder="Név, márka vagy cikkszám" aria-label="Keresés a termékek között" autocomplete="off"></label>
   <a class="hivas" href="tel:${cfg.telefon.alkatresz}" data-hivas="fejlec" aria-label="Hívás: ${tel(cfg.telefon.alkatresz)}">${ikon('telefon')}<span>${tel(cfg.telefon.alkatresz)}</span></a>
   <button type="button" class="gomb kosar" data-kosar>${ikon('lista')}<span>Összeállításom</span><b id="db" hidden></b></button>
@@ -174,7 +175,7 @@ ${s.vazlat ? '<p class="vazlat">Tervvázlat mintaadatokkal. Az árak és az érv
 </div></section>
 
 <section class="termekek keret" id="termekek">
-  <div class="cimsor"><h2>Alkatrészek és kiegészítők</h2><label class="rendez">Rendezés <select id="rendez"><option value="">Ajánlott sorrend</option><option value="szazalek">Legnagyobb kedvezmény</option><option value="olcso">Ár szerint növekvő</option><option value="draga">Ár szerint csökkenő</option></select></label></div>
+  <div class="cimsor"><h2>${e(nagy(s.tema))}</h2><label class="rendez">Rendezés <select id="rendez"><option value="">Ajánlott sorrend</option><option value="szazalek">Legnagyobb kedvezmény</option><option value="olcso">Ár szerint növekvő</option><option value="draga">Ár szerint csökkenő</option></select></label></div>
   <div class="szurok" role="group" aria-label="Szűrés"><button type="button" data-szuro="" aria-pressed="true">Mind <span>${s.termekek.length}</span></button>${kat.map(([k, n, db]) => `<button type="button" data-szuro="${k}" aria-pressed="false">${n} <span>${db}</span></button>`).join('')}</div>
   <p id="talalat" role="status"></p>
   <ul class="racs">
