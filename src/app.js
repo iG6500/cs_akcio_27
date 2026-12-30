@@ -195,12 +195,6 @@ function osszeg() {
   for (const [i, n] of Object.entries(kosar)) { const t = T.get(i), ar = egysegar(t, n); if (t.eur) eur += t.eur * n; else if (ar) huf += ar * n; else kerdes++; }
   return [huf && `nettó ${ft(huf)}`, eur && `gép ${szam(eur)} EUR-tól`, kerdes && `${kerdes} tétel ára kérdéses`].filter(Boolean).join(' + ').replace(/\s/g, ' ');
 }
-// Vegyes összeállításnál az a terméktípus megy, amelyikből a legnagyobb értékben kér
-function fokat() {
-  const e = {};
-  for (const [i, n] of Object.entries(kosar)) { const t = T.get(i), k = A.kat[t.kat]; e[k] = (e[k] || 0) + (egysegar(t, n) || 0) * n; }
-  return Object.entries(e).sort((a, b) => b[1] - a[1])[0][0];
-}
 urlap.onsubmit = async ev => {
   ev.preventDefault();
   const mezok = [...urlap.querySelectorAll('[required]')], rossz = mezok.filter(m => !m.checkValidity());
@@ -217,7 +211,7 @@ urlap.onsubmit = async ev => {
   const mikor = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Budapest', dateStyle: 'short', timeStyle: 'short' }).format(new Date()), ossz = osszeg(), email = f.EMAIL.value;
   // Üres mező helyett „–” megy, hogy egy korábbi rendelés adata ne maradjon ott
   const adat = new URLSearchParams({ LNAME: f.LNAME.value, FNAME: f.FNAME.value, EMAIL: f.EMAIL.value, PHONE: f.PHONE.value,
-    [A.mc.telephelyMezo]: hely, [A.mc.erdeklodesMezo]: fokat(),
+    [A.mc.telephelyMezo]: hely,
     [A.mc.termekMezo]: szoveg, [A.mc.gdprMezo]: 'Igen',
     [A.mc.idoMezo]: mikor, [A.mc.osszegMezo]: ossz, [A.mc.megjegyzesMezo]: f.megjegyzes.value.trim() || '–', [A.mc.elozoMezo]: elozo(email) || '–', tags: A.mc.tag, [A.mc.csapda]: '' });
   const gomb = urlap.querySelector('[type=submit]'), felirat = gomb.textContent; gomb.disabled = true; gomb.textContent = 'Küldés…'; uzenet.textContent = '';

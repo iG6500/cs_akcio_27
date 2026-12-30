@@ -12,7 +12,6 @@
     "tag": "3056162",
     "csapda": "b_859ff0560bf14ca6c051f7f8e_4774a6baa8",
     "telephelyMezo": "MMERGE18",
-    "erdeklodesMezo": "MMERGE19",
     "termekMezo": "MMERGE22",
     "gdprMezo": "MMERGE11",
     "idoMezo": "RENDIDO",
@@ -22,40 +21,31 @@
   },
   "kategoriak": {
     "alkatresz": {
-      "nev": "Gépalkatrész",
-      "mailchimp": "Egyéb"
+      "nev": "Gépalkatrész"
     },
     "elektromos": {
-      "nev": "Elektromos",
-      "mailchimp": "Egyéb"
+      "nev": "Elektromos"
     },
     "abroncs": {
-      "nev": "Abroncs",
-      "mailchimp": "Egyéb"
+      "nev": "Abroncs"
     },
     "kenoanyag": {
-      "nev": "Olaj és folyadék",
-      "mailchimp": "Szerelési anyagok & olajok"
+      "nev": "Olaj és folyadék"
     },
     "szerszam": {
-      "nev": "Szerszám",
-      "mailchimp": "Szerszám"
+      "nev": "Szerszám"
     },
     "muhely": {
-      "nev": "Műhelyfelszerelés",
-      "mailchimp": "Műhelyfelszerelés"
+      "nev": "Műhelyfelszerelés"
     },
     "vedelem": {
-      "nev": "Munkavédelem",
-      "mailchimp": "Munavédelem"
+      "nev": "Munkavédelem"
     },
     "merch": {
-      "nev": "JCB ruházat, ajándék",
-      "mailchimp": "Egyéb"
+      "nev": "JCB ruházat, ajándék"
     },
     "gep": {
-      "nev": "Gép",
-      "mailchimp": "Egyéb"
+      "nev": "Gép"
     }
   },
   "telephelyek": [

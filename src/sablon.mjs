@@ -134,7 +134,6 @@ export function oldal(s) {
   const { cfg } = s, kat = Object.entries(cfg.kategoriak).map(([k, v]) => [k, v.nev, s.termekek.filter(t => t.kategoria === k).length]).filter(x => x[2]);
   const kliens = {
     honap: s.h.id, napok: s.napok, nev: s.nev, vazlat: s.vazlat, goatcounter: cfg.goatcounter, mc: cfg.mailchimp, tel: cfg.telefon.alkatresz, vetulet: VETULET, pontok: cfg.telephelyek.map(t => [t.nev, t.lat, t.lon]), helyek: Object.fromEntries(cfg.telephelyek.filter(t => t.telefon).map(t => [t.nev, t.telefon])),
-    kat: Object.fromEntries(Object.entries(cfg.kategoriak).map(([k, v]) => [k, v.mailchimp])),
     termekek: [...s.termekek.map(t => ({ id: t.id, nev: `${t.marka} ${t.nev}`.trim(), sku: t.cikkszam, kat: t.kategoria, kep: kepUt(t.kep), info: t.info, ar: t.ar, regi: t.regi, menny: t.mennyisegi, szazalek: t.szazalek, kiemelt: t.kiemelt, feltetel: t.feltetel, ajandek: t.ajandek && { nev: t.ajandek.nev, kep: kepUt(t.ajandek.kep) } })),
       ...s.gepek.map(g => ({ id: g.id, nev: `${g.marka} ${g.nev}`, sku: 'gép', kat: 'gep', kep: kepUt(g.kep), eur: g.ar_eur, ajandek: g.ajandek && { nev: g.ajandek } }))],
   };
