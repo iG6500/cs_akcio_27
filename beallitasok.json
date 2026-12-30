@@ -37,6 +37,14 @@
       "nev": "Szerszám",
       "mailchimp": "Szerszám"
     },
+    "muhely": {
+      "nev": "Műhelyfelszerelés",
+      "mailchimp": "Szerszám"
+    },
+    "vedelem": {
+      "nev": "Munkavédelem",
+      "mailchimp": "Szerszám"
+    },
     "merch": {
       "nev": "JCB ruházat, ajándék",
       "mailchimp": "Merchandise"
@@ -111,7 +119,8 @@
   "atlatszo_belso": [
     "729-10629.jpg",
     "A-38120221.jpg",
-    "J34560076.jpg"
+    "J34560076.jpg",
+    "OK-08.4002-ROO.jpg"
   ],
   "alapszin": "#f7b119"
 }
