@@ -16,9 +16,9 @@ let lejart = false;
   const proba = A.vazlat && +new URLSearchParams(location.search).get('nap');
   const ma = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Budapest' }).format(new Date()), ho = A.vazlat ? A.honap : ma.slice(0, 7), nap = A.vazlat ? proba || 12 : +ma.slice(8);
   const ido = $('#ido');
-  if (ho <= A.honap) { // korábbi indulásnál a rakodó a sáv elején áll, a napok a hónap végéig számolnak
-    const [e, h] = A.honap.split('-'), elott = ho < A.honap, m = elott ? Math.round((Date.UTC(e, h - 1, A.napok) - Date.parse(ma)) / 864e5) : A.napok - nap;
-    $('#teher').replaceChildren(...(m ? [el('b', { textContent: m }), el('span', { textContent: 'nap van hátra' })] : ['Utolsó nap']));
+  if (ho <= A.honap) { // a hónap elseje előtt a rakodó a sáv elején áll, és az indulásig számol vissza
+    const [e, h] = A.honap.split('-'), elott = ho < A.honap, m = elott ? Math.round((Date.UTC(e, h - 1, 1) - Date.parse(ma)) / 864e5) : A.napok - nap;
+    $('#teher').replaceChildren(...(m ? [el('b', { textContent: m }), el('span', { textContent: elott ? 'nap múlva indul' : 'nap van hátra' })] : ['Utolsó nap']));
     ido.style.setProperty('--arany', elott ? 0 : (nap - 1) / (A.napok - 1));
     ido.querySelector('.rakodo').hidden = false; ido.classList.add('indul');
   } else {

@@ -22,7 +22,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci
+      - id: cim
+        uses: actions/configure-pages@v5
       - run: npm run build
+        env:
+          OLDAL_CIM: ${{ steps.cim.outputs.base_url }}
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
       - id: pages

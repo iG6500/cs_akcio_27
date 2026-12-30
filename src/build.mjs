@@ -10,6 +10,9 @@ const arg = n => { const i = process.argv.indexOf('--' + n); return i < 0 ? null
 const hiba = s => { console.error('\nHIBA: ' + s + '\n'); process.exit(1); };
 let vazlatMod = process.argv.includes('--vazlat');
 const cfg = JSON.parse(fs.readFileSync('beallitasok.json', 'utf8'));
+// Közzétételkor a GitHub Pages valódi címe számít: a saját domain bekapcsolása után magától átáll
+if (process.env.OLDAL_CIM) cfg.cim = process.env.OLDAL_CIM.replace(/^http:/, 'https:').replace(/\/+$/, '');
+cfg.keresheto = !new URL(cfg.cim).hostname.endsWith('github.io'); // a Google csak a saját domaint indexelje
 const maiNap = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Budapest' }).format(new Date()), maiHonap = maiNap.slice(0, 7);
 
 const fajlok = fs.readdirSync('honapok').filter(f => /^\d{4}-\d{2}\.json$/.test(f)).sort();
@@ -19,7 +22,7 @@ const betolt = f => {
 };
 const honapok = fajlok.map(betolt);
 const kert = arg('honap');
-const kiadott = honapok.filter(h => h.allapot === 'kesz' && (h.indul || h.id + '-01') <= maiNap);
+const kiadott = honapok.filter(h => h.allapot === 'kesz' && (h.megjelenik || h.id + '-01') <= maiNap);
 // Az első kész hónapig a legutolsó hónap látszik, mindig vázlatként: nem indexelhető, és az űrlap nem küld.
 const indulasElott = !kert && !vazlatMod && !kiadott.length;
 if (indulasElott) { vazlatMod = true; console.warn('FIGYELEM: még nincs kiadott hónap, vázlatot teszek ki.'); }

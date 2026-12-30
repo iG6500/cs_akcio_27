@@ -7,7 +7,7 @@ Egy fix cím, havonta cserélt kínálat. Minden hónap egy adatfájl: `honapok/
 1. Másold le az előző hónap fájlját, például `honapok/2027-02.json` néven.
 2. Írd át a `termekek`, `gepek`, `hero`, `bevezeto` és `tema` részt. A `tema` a terméklista címe, és a Google-címben is ez áll. Az ár egész szám (`115000`), a százalékot az oldal számolja.
 3. Az új képeket tedd a `kepek/` mappába: JPG, fehér háttér. A hátteret a rendszer leveszi.
-4. Ha minden végleges: `"allapot": "kesz"`. A következő hónapot előre is felteheted, csak a hónap elején jelenik meg. Ha előbb indulna: `"indul": "2027-01-28"`.
+4. Ha minden végleges: `"allapot": "kesz"`. A következő hónapot előre is felteheted, csak a hónap elején jelenik meg. Ha már előbb látszódjon: `"megjelenik": "2027-01-28"`; az érvényesség ekkor is a hónap 1-jén kezdődik.
 5. A Facebookra a havi linket tedd ki: `…/2027-02/`. Kiposztolás előtt nézd meg a [Facebook Sharing Debuggerben](https://developers.facebook.com/tools/debug/).
 
 A posztkép (1080×1350) itt lesz: `…/og/2027-02-poszt.jpg`.
@@ -53,4 +53,4 @@ Az előnézet nem indexelhető, és az űrlapja nem küld adatot.
 
 A `.github/workflows/oldal.yml` a `main` ág minden módosításakor és naponta 9 óra után újraépíti az oldalt. Hibás ár vagy hiányzó kép esetén leáll, és a régi oldal marad kint. Az első kész hónapig a vázlat látszik „Tervvázlat” jelzéssel, a keresőktől elrejtve.
 
-Egyszeri beállítás: Settings → Pages → Source: GitHub Actions, majd a saját domain átvétele a `cs_advent` repóból. Ekkor a `beallitasok.json` `cim` mezőjét is írd át az új címre, mert a megosztókép és a Google-adatok ebből készülnek.
+Egyszeri beállítás: Settings → Pages → Source: GitHub Actions, majd a saját domain átvétele a `cs_advent` repóból. A következő közzététel magától átveszi az új címet. A Google csak a saját domainen indexelheti az oldalt, a `github.io` címen nem.
