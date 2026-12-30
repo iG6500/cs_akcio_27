@@ -26,7 +26,6 @@ h2{font:900 clamp(38px,3.9vw,60px)/.95 var(--xc);letter-spacing:-.01em}
 .fejlec{position:sticky;top:0;z-index:5;background:var(--fekete);color:#fff}
 .fejlec .keret{display:flex;align-items:center;gap:26px;padding-block:11px}
 .logo img{width:125px}
-.fejlec nav{display:flex;gap:22px;font-weight:600}.fejlec nav a{text-decoration:none}.fejlec nav a:hover{text-decoration:underline}
 .kereso{flex:1;max-width:520px;margin-inline:auto;display:flex;align-items:center;gap:10px;background:#fff;color:var(--fekete);border-radius:8px;padding:0 14px}
 .kereso input{flex:1;min-width:0;border:0;background:none;height:46px;outline:0}.kereso:focus-within{outline:3px solid var(--amber)}
 .hivas{font-weight:700;text-decoration:none;white-space:nowrap}.hivas .i{margin-right:7px;color:var(--amber)}
@@ -169,7 +168,7 @@ dl{display:grid;grid-template-columns:1fr auto;gap:2px 16px;margin-bottom:14px}d
 #siker{justify-content:center}#siker[tabindex]:focus{outline:0}#siker p{margin:14px 0 24px}
 
 @media(max-width:759px){
-  .fejlec .keret{flex-wrap:wrap;gap:10px 14px}.fejlec nav,.fejlec .kosar{display:none}.logo{margin-right:auto}.logo img{width:112px}
+  .fejlec .keret{flex-wrap:wrap;gap:10px 14px}.fejlec .kosar{display:none}.logo{margin-right:auto}.logo img{width:112px}
   .kereso{order:5;flex:1 0 100%;max-width:none}html{scroll-padding-top:130px}
   .hero .keret{display:block}.szoveg{padding:22px 0 0}h1{font-size:min(calc((100vw - 2*var(--szel))/var(--szo)*.8),190px)}.szoveg p{margin-top:16px}
   .polc{height:46vw;margin-top:14px;padding-bottom:16px}.matrica{left:38%;top:0;font-size:46px}

@@ -154,6 +154,25 @@
       "ar": 1181
     }
   ],
-  "gepek": [],
+  "gepek": [
+    {
+      "nev": "TECNIS 3124",
+      "marka": "Tecnoma",
+      "leiras": "Vontatott permetezőgép bevezető áron.",
+      "kep": "tecnis-3124.jpg",
+      "ar_eur": 48990,
+      "ajandek": "400 liter ClinicUp glifozát, 100 hektár kezeléséhez",
+      "link": "https://www.ujdonsag.chemicalseed.hu/tecnoma.html"
+    },
+    {
+      "nev": "TECNIS 2 4524",
+      "marka": "Tecnoma",
+      "leiras": "Vontatott permetezőgép bevezető áron.",
+      "kep": "tecnis-4524.jpg",
+      "ar_eur": 78500,
+      "ajandek": "600 liter ClinicUp glifozát, 150 hektár kezeléséhez",
+      "link": "https://www.ujdonsag.chemicalseed.hu/tecnoma.html"
+    }
+  ],
   "tema": "szerszám és műhelyfelszerelés"
 }

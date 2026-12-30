@@ -152,7 +152,7 @@ ${fej(s, cfg.cim + '/')}
 ${s.vazlat ? '<p class="vazlat">Tervvázlat. Az árak és az érvényesség még nem élő ajánlat, az űrlap nem küld adatot.</p>' : ''}
 <header class="fejlec"><div class="keret">
   <a class="logo" href="https://www.chemicalseed.hu/" aria-label="Chemical-Seed főoldal"><img src="logo.png" width="137" height="44" alt="Chemical-Seed"></a>
-${s.gepek.length ? '  <nav aria-label="Oldalon belül"><a href="#gepek">Gépek</a></nav>\n' : ''}  <label class="kereso">${ikon('kereso')}<input type="search" id="kereso" placeholder="Név, márka vagy cikkszám" aria-label="Keresés a termékek között" autocomplete="off"></label>
+  <label class="kereso">${ikon('kereso')}<input type="search" id="kereso" placeholder="Név, márka vagy cikkszám" aria-label="Keresés a termékek között" autocomplete="off"></label>
   <a class="hivas" href="tel:${cfg.telefon.alkatresz}" data-hivas="fejlec" aria-label="Hívás: ${tel(cfg.telefon.alkatresz)}">${ikon('telefon')}<span>${tel(cfg.telefon.alkatresz)}</span></a>
   <button type="button" class="gomb kosar" data-kosar>${ikon('lista')}<span>Összeállításom</span><b id="db" hidden></b></button>
 </div></header>
