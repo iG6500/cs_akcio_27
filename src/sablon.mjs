@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { terkep, VETULET } from './terkep.mjs';
 
 const HO = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
@@ -8,6 +10,9 @@ const ft = n => szam(n) + '\u00a0Ft';
 const tel = t => t.replace(/^\+36(\d\d)(\d{3})(\d{4})$/, '06\u00a0$1\u00a0$2\u00a0$3');
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const kepUt = k => `img/${k.replace(/\.\w+$/, '')}.webp`;
+// A fájl tartalmából képzett változat a cím végén: módosítás után a böngésző nem a régi, elmentett fájlt használja
+const valtozat = f => '?v=' + createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 8);
+const kepCim = k => kepUt(k) + valtozat('kepek/' + k);
 const json = o => JSON.stringify(o).replace(/</g, '\\u003c');
 
 const IKON = {
@@ -100,7 +105,7 @@ function strukturalt(s) {
   });
 }
 
-const kep = (s, k, alt, extra = '') => { const m = s.meret[k] || {}; return `<img src="${kepUt(k)}" width="${m.w}" height="${m.h}" alt="${e(alt)}" ${extra}>`; };
+const kep = (s, k, alt, extra = '') => { const m = s.meret[k] || {}; return `<img src="${kepCim(k)}" width="${m.w}" height="${m.h}" alt="${e(alt)}" ${extra}>`; };
 const ar = t => t.ar
   ? `<span class="ar"><b>${ft(t.ar)}</b> <small>+ ÁFA</small></span>${t.regi ? `<span class="regi"><s>${ft(t.regi)}</s> listaár</span>` : ''}`
   : '<span class="ar"><b>Ár kérésre</b></span>';
@@ -137,8 +142,8 @@ export function oldal(s) {
   const { cfg } = s, kat = Object.entries(cfg.kategoriak).map(([k, v]) => [k, v.nev, s.termekek.filter(t => t.kategoria === k).length]).filter(x => x[2]);
   const kliens = {
     honap: s.h.id, napok: s.napok, nev: s.nev, vazlat: s.vazlat, goatcounter: cfg.goatcounter, mc: cfg.mailchimp, google: cfg.googleRendeles, tel: cfg.telefon.alkatresz, vetulet: VETULET, pontok: cfg.telephelyek.map(t => [t.nev, t.lat, t.lon]), helyek: Object.fromEntries(cfg.telephelyek.filter(t => t.telefon).map(t => [t.nev, t.telefon])),
-    termekek: [...s.termekek.map(t => ({ id: t.id, nev: `${t.marka} ${t.nev}`.trim(), sku: t.cikkszam, kat: t.kategoria, kep: kepUt(t.kep), info: t.info, ar: t.ar, regi: t.regi, menny: t.mennyisegi, szazalek: t.szazalek, kiemelt: t.kiemelt, feltetel: t.feltetel, ajandek: t.ajandek && { nev: t.ajandek.nev, kep: kepUt(t.ajandek.kep) } })),
-      ...s.gepek.map(g => ({ id: g.id, nev: `${g.marka} ${g.nev}`, sku: 'gép', kat: 'gep', kep: kepUt(g.kep), eur: g.ar_eur, fix: g.ar_fix, ajandek: g.ajandek && { nev: g.ajandek } }))],
+    termekek: [...s.termekek.map(t => ({ id: t.id, nev: `${t.marka} ${t.nev}`.trim(), sku: t.cikkszam, kat: t.kategoria, kep: kepCim(t.kep), info: t.info, ar: t.ar, regi: t.regi, menny: t.mennyisegi, szazalek: t.szazalek, kiemelt: t.kiemelt, feltetel: t.feltetel, ajandek: t.ajandek && { nev: t.ajandek.nev, kep: kepUt(t.ajandek.kep) } })),
+      ...s.gepek.map(g => ({ id: g.id, nev: `${g.marka} ${g.nev}`, sku: 'gép', kat: 'gep', kep: kepCim(g.kep), eur: g.ar_eur, fix: g.ar_fix, ajandek: g.ajandek && { nev: g.ajandek } }))],
   };
   return `<!DOCTYPE html>
 <html lang="hu">
@@ -147,7 +152,7 @@ ${fej(s, cfg.cim + '/')}
 <meta name="theme-color" content="#0c0c0c">
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.ico" sizes="48x48"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="betuk/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stilus.css">
+<link rel="stylesheet" href="stilus.css${valtozat('src/stilus.css')}">
 <style>:root{--ho:${s.szin};--sor:${s.sor.toFixed(3)};--szo:${s.szo.toFixed(3)}}</style>
 <script type="application/ld+json">${strukturalt(s)}</script>
 </head>
@@ -253,7 +258,7 @@ ${s.gepek.length ? `
 </dialog>
 <template id="ikonok">${ikon('plusz')}${ikon('minusz')}${ikon('x')}</template>
 <script id="adat" type="application/json">${json(kliens)}</script>
-<script src="app.js" defer></script>
+<script src="app.js${valtozat('src/app.js')}" defer></script>
 </body>
 </html>
 `;
