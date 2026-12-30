@@ -31,6 +31,18 @@ Ha egy kép belsejében fehér folt marad (például tömlőhurokban), vedd fel 
 
 A `beallitasok.json` `telephelyek` listájában vannak. A `lat` és `lon` a térképpont helye, a `felirat` a név iránya (`jobb`, `bal`, `fent`). Amelyiknél nincs `"urlapon": true`, azt az űrlap nem kínálja fel.
 
+## Google-rendelés
+
+A `google/rendeles.gs` a rendelést új sorként egy Google-táblázatba írja, és e-mailt küld a választott telephelynek. Amíg a `beallitasok.json` `googleRendeles` értéke üres, csak a Mailchimp kap adatot; ha ki van töltve, mindkettő.
+
+1. Új Google-táblázat → Bővítmények → Apps Script, ide kerül a `rendeles.gs` teljes tartalma.
+2. Az elején átnézendők a címzettek.
+3. Futtatás: `beallitas` (engedélykérés, táblázat elkészítése), majd `proba` (próbarendelés a saját címre).
+4. Telepítés → Új telepítés → Webalkalmazás. Futtatás: saját nevemben; hozzáférés: bárki.
+5. A kapott `https://script.google.com/macros/s/…/exec` cím a `googleRendeles` értéke.
+
+A szkript későbbi módosításakor: Telepítés → Telepítések kezelése → szerkesztés → Új verzió. Így a cím nem változik.
+
 ## Linkek
 
 | Cím | Mire |
