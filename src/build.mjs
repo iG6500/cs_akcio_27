@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { bongeszo, foto, kivag, szelesseg } from './kepek.mjs';
-import { oldal, megosztoOldal, megosztoKep, szotar } from './sablon.mjs';
+import { nincsOldal, oldal, megosztoOldal, megosztoKep, szotar } from './sablon.mjs';
 
 const arg = n => { const i = process.argv.indexOf('--' + n); return i < 0 ? null : process.argv[i + 1] || true; };
 const hiba = s => { console.error('\nHIBA: ' + s + '\n'); process.exit(1); };
@@ -61,7 +61,7 @@ const betuk = [['latin', 'U+0-FF'], ['latin-ext', 'U+100-2FF']].map(([n, r]) => 
 const cimMeret = async s => { const [sor, szo] = await szelesseg(page, betuk, [`${s.jelzo} akció`, s.jelzo]); return Object.assign(s, { sor, szo }); };
 
 const sz = await cimMeret(szotar(akt, cfg, { vazlat: indulasElott || (vazlatMod && akt.allapot !== 'kesz'), meret }));
-fs.writeFileSync('dist/index.html', oldal(sz));
+fs.writeFileSync('dist/index.html', oldal(sz)); fs.writeFileSync('dist/404.html', nincsOldal(sz));
 fs.copyFileSync('src/stilus.css', 'dist/stilus.css'); fs.copyFileSync('src/app.js', 'dist/app.js');
 
 // Megosztóképek (1200×630 linkelőnézet, 1080×1350 posztkép) és havi megosztólinkek.

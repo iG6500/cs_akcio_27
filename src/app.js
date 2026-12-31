@@ -123,6 +123,12 @@ if (gepSor.length) $('#gepekhez').onclick = () => esemeny('szuro-gep');
 let keresIdo; kereso.oninput = () => { lista(); clearTimeout(keresIdo); keresIdo = setTimeout(() => { if (kereso.value) { esemeny('kereses'); const hely = talalatHely(), y = hely.getBoundingClientRect().top; if (y > 160 || y < -200) hely.scrollIntoView(); } }, 350); };
 kereso.onkeydown = e => { if (e.key === 'Enter') { kereso.blur(); talalatHely().scrollIntoView(); } };
 
+/* A böngésző vissza gombja (telefonon a visszahúzás) először a nyitott ablakot zárja be, nem az oldalról visz el */
+if (history.state?.ablak) history.replaceState(null, '');
+function ablak(d) { $(d).showModal(); history.pushState({ ablak: 1 }, ''); }
+$$('dialog').forEach(d => d.addEventListener('close', () => { if (history.state?.ablak) history.back(); }));
+addEventListener('popstate', () => $$('dialog[open]').forEach(d => d.close()));
+
 /* Termékrészletek */
 function nyit(id) {
   const t = T.get(id); if (!t || t.eur) return;
@@ -140,7 +146,7 @@ function nyit(id) {
       t.feltetel && el('p', { className: 'plusz', textContent: t.feltetel }),
       t.ajandek && el('div', { className: 'aj' }, t.ajandek.kep && el('img', { src: t.ajandek.kep, alt: '' }), el('span', { textContent: 'Ajándék: ' + t.ajandek.nev })),
       lep));
-  frissit(); $('#reszlet').showModal();
+  frissit(); ablak('#reszlet');
 }
 $$('[data-nyit]').forEach(b => b.onclick = () => nyit(b.dataset.nyit));
 $('#reszlet').onclose = () => $('#rTest').replaceChildren();
@@ -174,7 +180,7 @@ $$('[data-hivjon]').forEach(b => b.onclick = () => {
 /* Összeállítás panel: tételek, adatok, visszaigazolás */
 const urlap = $('#urlap'), uzenet = $('#uzenet'), lapok = ['#lap1', '#urlap', '#siker'];
 const lap = n => { lapok.forEach((l, i) => $(l).hidden = i !== n); $('#kosar').scrollTop = 0; };
-$$('[data-kosar]').forEach(b => b.onclick = () => { lap(0); $('#kosar').showModal(); esemeny('osszeallitas-nyitas'); });
+$$('[data-kosar]').forEach(b => b.onclick = () => { lap(0); ablak('#kosar'); esemeny('osszeallitas-nyitas'); });
 $('#tovabb').onclick = () => { uzenet.textContent = ''; lap(1); urlap.elements.LNAME.focus(); esemeny('urlap-nyitas'); };
 $('#vissza').onclick = () => lap(0);
 $$('[data-bezar]').forEach(b => b.onclick = () => b.closest('dialog').close());
