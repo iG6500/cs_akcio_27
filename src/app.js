@@ -97,21 +97,31 @@ function frissit() {
 /* Keresés, szűrés, rendezés */
 let kat = '';
 const sima = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), racs = $('.racs'), alap = [...racs.children];
-const kereso = $('#kereso');
+const kereso = $('#kereso'), gepSor = $$('.gep');
+let gepDb = 0, termekDb = 0;
 function lista() {
   const szavak = sima(kereso.value).split(/\s+/).filter(Boolean), r = $('#rendez').value;
   const ar = li => T.get(li.dataset.id).ar, rend = { szazalek: (a, b) => T.get(b.dataset.id).szazalek - T.get(a.dataset.id).szazalek, olcso: (a, b) => (ar(a) || 1e12) - (ar(b) || 1e12), draga: (a, b) => (ar(b) || 0) - (ar(a) || 0) }[r];
-  const talalt = alap.filter(li => { const t = T.get(li.dataset.id), sz = sima(`${t.nev} ${t.sku} ${t.sku.replace(/\W/g, '')} ${t.info || ''}`); return (!kat || t.kat === kat) && szavak.every(w => sz.includes(w)); });
+  const egyezik = t => { const sz = sima(`${t.nev} ${t.sku} ${t.sku.replace(/\W/g, '')} ${t.info || ''}`); return szavak.every(w => sz.includes(w)); };
+  const talalt = alap.filter(li => { const t = T.get(li.dataset.id); return (!kat || t.kat === kat) && egyezik(t); });
+  // A gépeket csak a keresés szűri, a kategóriagombok nem
+  gepSor.forEach(g => g.hidden = !egyezik(T.get(g.dataset.id)));
+  gepDb = gepSor.filter(g => !g.hidden).length; termekDb = talalt.length;
+  if (gepSor.length) $('#gepek').hidden = $('#gepekhez').hidden = !gepDb;
   // Szűrve vagy rendezve minden csempe egyforma, hogy a sorok teljesek maradjanak
   const tiszta = !kat && !szavak.length && !r;
   const tesz = () => { racs.replaceChildren(...(rend ? talalt.sort(rend) : talalt)); alap.forEach(li => li.classList.toggle('kiemelt', tiszta && !!T.get(li.dataset.id).kiemelt)); };
   tesz();
-  $('#talalat').textContent = tiszta ? '' : talalt.length ? `${talalt.length} termék` : 'Erre nincs találat a havi akcióban. Hívj minket, lehet, hogy raktáron van: ' + tel(A.tel);
+  const db = [termekDb && `${termekDb} termék`, szavak.length && gepDb && `${gepDb} gép`].filter(Boolean).join(' és ');
+  $('#talalat').textContent = tiszta ? '' : db ? db : 'Erre nincs találat a havi akcióban. Hívj minket, lehet, hogy raktáron van: ' + tel(A.tel);
 }
 $$('[data-szuro]').forEach(b => b.onclick = () => { kat = b.dataset.szuro; esemeny('szuro-' + (kat || 'mind')); $$('[data-szuro]').forEach(x => x.setAttribute('aria-pressed', x === b)); lista(); });
 $('#rendez').onchange = lista;
-let keresIdo; kereso.oninput = () => { lista(); clearTimeout(keresIdo); keresIdo = setTimeout(() => { if (kereso.value) { esemeny('kereses'); const y = $('#termekek').getBoundingClientRect().top; if (y > 160 || y < -200) $('#termekek').scrollIntoView(); } }, 350); };
-kereso.onkeydown = e => { if (e.key === 'Enter') { kereso.blur(); $('#termekek').scrollIntoView(); } };
+// Ha csak gép felel meg a keresésnek, a gépekhez görget
+const talalatHely = () => termekDb || !gepDb ? $('#termekek') : $('#gepek');
+if (gepSor.length) $('#gepekhez').onclick = () => esemeny('szuro-gep');
+let keresIdo; kereso.oninput = () => { lista(); clearTimeout(keresIdo); keresIdo = setTimeout(() => { if (kereso.value) { esemeny('kereses'); const hely = talalatHely(), y = hely.getBoundingClientRect().top; if (y > 160 || y < -200) hely.scrollIntoView(); } }, 350); };
+kereso.onkeydown = e => { if (e.key === 'Enter') { kereso.blur(); talalatHely().scrollIntoView(); } };
 
 /* Termékrészletek */
 function nyit(id) {
@@ -203,11 +213,32 @@ async function kuldGoogle(r) {
   const v = await fetch(A.google, { method: 'POST', body: JSON.stringify({ ...r, azonosito: kuldes.id }), signal: AbortSignal.timeout(20000) });
   const o = await v.json(); if (!o.ok) throw new Error(o.hiba); return o;
 }
+// Bármilyen tagolású számot elfogad, csak a nyilvánvalóan hibásat jelzi. Az e-mail szabálya egyezik a google/rendeles.gs szabályával.
+const telJo = s => /^[\d\s+()/.-]+$/.test(s) && /^\d{8,15}$/.test(s.replace(/\D/g, ''));
+const emailJo = s => /^[^\s@<>,;:"()]+@[^\s@<>,;:"()]+\.[a-z]{2,}$/i.test(s) && s.length <= 120;
+function mezoHiba(m) {
+  const v = m.value.trim();
+  if (m.type === 'checkbox') return m.checked ? '' : 'Az elküldéshez ezt el kell fogadnod.';
+  if (!v) return { LNAME: 'Írd be a vezetékneved.', FNAME: 'Írd be a keresztneved.', PHONE: 'Írd be a telefonszámod, ezen hívunk vissza.', EMAIL: 'Írd be az e-mail-címed.', telephely: 'Válassz telephelyet.' }[m.name] || 'Ezt töltsd ki.';
+  if (m.name === 'PHONE' && !telJo(v)) return 'Ez nem tűnik teljes telefonszámnak. Például: 06 30 123 4567';
+  if (m.name === 'EMAIL' && !emailJo(v)) return 'Ez nem tűnik teljes e-mail-címnek. Például: nev@pelda.hu';
+  return '';
+}
+function jelol(m, hiba) {
+  const id = 'hiba-' + m.name, volt = document.getElementById(id);
+  m.classList.toggle('hibas', !!hiba); m.setAttribute('aria-invalid', !!hiba);
+  if (!hiba) { volt?.remove(); m.removeAttribute('aria-describedby'); return; }
+  const p = volt || el('small', { id, className: 'mezohiba' }); p.textContent = hiba;
+  if (!volt) (m.type === 'checkbox' ? m.nextElementSibling : m.closest('label')).append(p);
+  m.setAttribute('aria-describedby', id);
+}
+// Javítás közben a jelzés eltűnik, amint az adat jó
+urlap.addEventListener('input', ev => { const m = ev.target; if (m.classList.contains('hibas')) { jelol(m, mezoHiba(m)); if (!urlap.querySelector('.hibas')) uzenet.textContent = ''; } });
 urlap.onsubmit = async ev => {
   ev.preventDefault();
-  const mezok = [...urlap.querySelectorAll('[required]')], rossz = mezok.filter(m => !m.checkValidity());
-  mezok.forEach(m => { m.classList.toggle('hibas', rossz.includes(m)); m.setAttribute('aria-invalid', rossz.includes(m)); });
-  if (rossz.length) { uzenet.textContent = rossz[0].type === 'checkbox' ? 'Az elküldéshez fogadd el az adatkezelési tájékoztatót.' : 'Töltsd ki a pirossal jelölt mezőket.'; rossz[0].focus(); return; }
+  const mezok = [...urlap.querySelectorAll('[required]')], rossz = mezok.filter(m => mezoHiba(m));
+  mezok.forEach(m => jelol(m, mezoHiba(m)));
+  if (rossz.length) { uzenet.textContent = rossz[0].type === 'checkbox' ? 'Az elküldéshez fogadd el az adatkezelési tájékoztatót.' : 'Javítsd a pirossal jelölt mezőket.'; rossz[0].focus(); return; }
   const f = urlap.elements, teljes = rendeles(), hely = f.telephely.value;
   // Ami a Mailchimpbe nem fér be, az csak a Google-táblázatba megy tételesen, ezért ott kell megérkeznie
   const szoveg = teljes || `${A.honap}: ${Object.keys(kosar).length} tétel, a teljes lista a rendelési táblázatban`;
