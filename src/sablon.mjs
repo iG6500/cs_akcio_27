@@ -201,7 +201,7 @@ ${szetszor(s.termekek, s.h.id).map(termek(s)).join('\n')}
   </ul>
 </section>
 ${s.gepek.length ? `
-<section class="gepek" id="gepek"><div class="keret">
+<section class="gepek" id="gepek" tabindex="-1" aria-label="A hónap gépajánlata"><div class="keret">
   <div class="cimsor"><h2>A hónap gépajánlata</h2><p>Gépértékesítés: <a href="tel:${cfg.telefon.gep}" data-hivas="gep">${tel(cfg.telefon.gep)}</a></p></div>
   ${s.gepek.map(gep(s)).join('\n')}
 </div></section>` : ''}
