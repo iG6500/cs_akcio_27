@@ -65,7 +65,7 @@ export function szotar(h, cfg, { vazlat = false, meret = {} } = {}) {
   const tema = h.tema || 'alkatrészek és kiegészítők';
   const cim = `${jelzo} akció: ${tema} | Chemical-Seed`;
   const leiras = `${jelzo} akció a Chemical-Seednél: ${tema}, ${termekek.length} termék${max ? ` akár ${max}% kedvezménnyel` : ''}${gepek.length ? `, ${new Intl.ListFormat('hu').format([...new Set(gepek.map(g => g.marka))])} gépajánlat` : ''}. ${nagy(vege)} vagy a készlet erejéig.`;
-  const llms = `# Chemical-Seed havi akció\n\n> ${leiras}\n\nEz az oldal minden hónapban megújul, a címe változatlan: ${cfg.cim}/\nAz árak nettó árak (+ ÁFA). Érvényesség: ${ev}. ${vege} vagy a készlet erejéig.\n\n## Termékek\n${termekek.map(t => `- ${`${t.marka} ${t.nev}`.trim()} (${t.cikkszam}): ${t.ar ? ft(t.ar) + ' + ÁFA' : 'ár kérésre'}`).join('\n')}${gepek.length ? `\n\n## Gépek\n${gepek.map(g => `- ${g.marka} ${g.nev}: ${szam(g.ar_eur)} ${eur(g)}`).join('\n')}` : ''}\n\n## Telephelyek\n${cfg.telephelyek.map(t => t.nev).join(', ')}\n`;
+  const llms = `# Chemical-Seed havi akció\n\n> ${leiras}\n\nEz az oldal minden hónapban megújul, a címe változatlan: ${cfg.cim}/\nAz árak nettó árak (+ ÁFA). Érvényesség: ${ev}. ${vege} vagy a készlet erejéig.\n\n## Termékek\n${termekek.map(t => `- ${`${t.marka} ${t.nev}`.trim()} (${t.cikkszam}): ${t.ar ? ft(t.ar) + ' + ÁFA' : 'ár kérésre'}`).join('\n')}${gepek.length ? `\n\n## Gépek\n${gepek.map(g => `- ${g.marka} ${g.nev}: ${szam(g.ar_eur)} ${eur(g)} + ÁFA`).join('\n')}` : ''}\n\n## Telephelyek\n${cfg.telephelyek.map(t => t.nev).join(', ')}\n`;
   return { h, cfg, vazlat, meret, ev, ho, nev, jelzo, napok, termekek, gepek, max, vege, tema, cim, leiras, llms, szin: h.szin || cfg.alapszin };
 }
 
@@ -89,6 +89,15 @@ export const megosztoOldal = s => `<!DOCTYPE html>
 ${fej(s, `${s.cfg.cim}/${s.h.id}/`)}
 <script>location.replace('../' + location.search + location.hash)</script>
 </head><body><p><a href="../">Tovább az aktuális akcióhoz</a></p></body></html>
+`;
+
+// Régi vagy elírt cím: a GitHub Pages bármilyen mélységben ezt adja, ezért teljes címekkel hivatkozik
+export const nincsOldal = s => `<!DOCTYPE html>
+<html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Ez az oldal nem található | Chemical-Seed</title><link rel="icon" href="${s.cfg.cim}/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="${s.cfg.cim}/stilus.css${valtozat('src/stilus.css')}"></head>
+<body class="nincs"><main><a class="logo" href="${s.cfg.cim}/"><img src="${s.cfg.cim}/logo.png" width="137" height="44" alt="Chemical-Seed"></a>
+<h1>Ez az oldal már nincs itt</h1><p>Lehet, hogy egy korábbi akció linkje volt. Az aktuális ajánlatokat a főoldalon találod.</p>
+<p><a class="gomb" href="${s.cfg.cim}/">Megnézem az akciókat</a></p><p>Vagy hívj minket: <a href="tel:${s.cfg.telefon.alkatresz}">${tel(s.cfg.telefon.alkatresz)}</a></p></main></body></html>
 `;
 
 function strukturalt(s) {
@@ -135,7 +144,7 @@ const gep = s => (g, i) => `<article class="gep${i < nagyok(s.gepek.length) ? ' 
   <div>
     <h3>${e(g.marka)} ${e(g.nev)}</h3>
     <p>${e(g.leiras)}</p>
-    <p class="ar"><b>${szam(g.ar_eur)}</b> <small>${eur(g)}</small></p>
+    <p class="ar"><b>${szam(g.ar_eur)}</b> <small>${eur(g)} + ÁFA</small></p>
     ${g.ajandek ? `<p class="plusz">${ikon('ajandek')} Ajándék: ${e(g.ajandek)}</p>` : ''}
     <div class="gombok">${hozzaad(g.id, g.nev)}${g.link ? `<a href="${e(g.link)}" target="_blank" rel="noopener">A gép részletei</a>` : ''}</div>
   </div>
