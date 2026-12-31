@@ -98,7 +98,7 @@ h1{font:900 clamp(90px,11.6vw,178px)/.79 var(--xc);letter-spacing:-.02em}h1 span
 }
 @media(min-width:760px) and (max-width:1099px){.termek{grid-column:span 4}.kiemelt{grid-column:span 8}.hivas span,.kosar span{display:none}.fejlec .keret{gap:18px}}
 
-.gepek{background:var(--fekete);color:#fff;padding-block:72px}
+.gepek:focus{outline:0}.gepek{background:var(--fekete);color:#fff;padding-block:72px}
 .gepek .cimsor{margin-bottom:-10px}.gepek .cimsor a{display:inline-block;padding-block:11px;color:var(--amber);font-weight:750;white-space:nowrap}
 .gepek .keret{display:grid;grid-template-columns:repeat(6,1fr);gap:44px 28px}.gepek .cimsor{grid-column:1/-1}
 .gep{display:flex;flex-direction:column;grid-column:span 2}.gep.nagy{grid-column:span 3}

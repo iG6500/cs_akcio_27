@@ -119,7 +119,9 @@ $$('[data-szuro]').forEach(b => b.onclick = () => { kat = b.dataset.szuro; eseme
 $('#rendez').onchange = lista;
 // Ha csak gép felel meg a keresésnek, a gépekhez görget
 const talalatHely = () => termekDb || !gepDb ? $('#termekek') : $('#gepek');
-if (gepSor.length) $('#gepekhez').onclick = () => esemeny('szuro-gep');
+// A #gepek nem marad a címben, különben minden frissítés a gépekhez ugrana
+if (gepSor.length) $('#gepekhez').onclick = ev => { ev.preventDefault(); esemeny('szuro-gep'); $('#gepek').scrollIntoView(); $('#gepek').focus({ preventScroll: true }); };
+if (location.hash === '#gepek') addEventListener('load', () => setTimeout(() => history.replaceState(history.state, '', location.pathname + location.search)));
 let keresIdo; kereso.oninput = () => { lista(); clearTimeout(keresIdo); keresIdo = setTimeout(() => { if (kereso.value) { esemeny('kereses'); const hely = talalatHely(), y = hely.getBoundingClientRect().top; if (y > 160 || y < -200) hely.scrollIntoView(); } }, 350); };
 kereso.onkeydown = e => { if (e.key === 'Enter') { kereso.blur(); talalatHely().scrollIntoView(); } };
 
