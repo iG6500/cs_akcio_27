@@ -235,7 +235,7 @@ ${s.gepek.length ? `
 </main>
 <footer><div class="keret">
   <p>${e(cfg.ceg.replace(/\.$/, ''))}. A képek illusztrációk. Az ajánlat ${s.ev}. ${s.nev} 1. és ${s.napok}. között vagy a készlet erejéig érvényes.</p>
-  <p><a href="${cfg.adatkezeles}" target="_blank" rel="noopener">Adatkezelési tájékoztató</a> <a href="https://www.chemicalseed.hu/">chemicalseed.hu</a></p>
+  <p><a href="${cfg.adatkezeles}" target="_blank" rel="noopener">Adatkezelési tájékoztató</a> <a href="${cfg.aszf}" target="_blank" rel="noopener">ÁSZF</a> <a href="https://www.chemicalseed.hu/">chemicalseed.hu</a></p>
 </div></footer>
 
 <button type="button" class="sav" id="sav" data-kosar hidden><span id="savDb"></span><b>Összeállításom</b></button>
