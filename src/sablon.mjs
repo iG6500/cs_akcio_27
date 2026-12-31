@@ -8,7 +8,7 @@ const e = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&l
 const szam = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u00a0');
 const ft = n => szam(n) + '\u00a0Ft';
 const tel = t => t.replace(/^\+36(\d\d)(\d{3})(\d{4})$/, '06\u00a0$1\u00a0$2\u00a0$3');
-const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slug = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const kepUt = k => `img/${k.replace(/\.\w+$/, '')}.webp`;
 // A fájl tartalmából képzett változat a cím végén: módosítás után a böngésző nem a régi, elmentett fájlt használja
 const valtozat = f => '?v=' + createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 8);
@@ -99,9 +99,11 @@ function strukturalt(s) {
         location: s.cfg.telephelyek.map(t => ({ '@type': 'Place', name: 'Chemical-Seed ' + t.nev, ...(t.telefon && { telephone: t.telefon }), address: { '@type': 'PostalAddress', addressLocality: t.nev, addressCountry: 'HU' } })) },
       { '@type': 'WebSite', '@id': u + '/#site', url: u + '/', name: 'Chemical-Seed akció', inLanguage: 'hu', publisher: { '@id': u + '/#org' } },
       { '@type': 'CollectionPage', url: u + '/', name: s.cim, description: s.leiras, inLanguage: 'hu', isPartOf: { '@id': u + '/#site' },
-        mainEntity: { '@type': 'ItemList', numberOfItems: s.termekek.length, itemListElement: s.termekek.map((t, i) => ({
+        mainEntity: { '@type': 'ItemList', numberOfItems: s.termekek.length + s.gepek.length, itemListElement: [...s.termekek.map((t, i) => ({
           '@type': 'ListItem', position: i + 1, item: { '@type': 'Product', name: `${t.marka} ${t.nev}`.trim(), sku: t.cikkszam, image: `${u}/${kepUt(t.kep)}`, ...(t.marka && { brand: { '@type': 'Brand', name: t.marka } }),
-            ...(t.ar && { offers: { '@type': 'Offer', url: `${u}/?t=${t.id}`, price: t.ar, priceCurrency: 'HUF', validFrom: s.h.id + '-01', priceValidUntil: vege, priceSpecification: { '@type': 'PriceSpecification', price: t.ar, priceCurrency: 'HUF', valueAddedTaxIncluded: false }, seller: { '@id': u + '/#org' } } }) } })) } },
+            ...(t.ar && { offers: { '@type': 'Offer', url: `${u}/?t=${t.id}`, price: t.ar, priceCurrency: 'HUF', validFrom: s.h.id + '-01', priceValidUntil: vege, priceSpecification: { '@type': 'PriceSpecification', price: t.ar, priceCurrency: 'HUF', valueAddedTaxIncluded: false }, seller: { '@id': u + '/#org' } } }) } })),
+        ...s.gepek.map((g, i) => ({ '@type': 'ListItem', position: s.termekek.length + i + 1, item: { '@type': 'Product', name: `${g.marka} ${g.nev}`, description: g.leiras, image: `${u}/${kepUt(g.kep)}`, brand: { '@type': 'Brand', name: g.marka },
+          offers: { ...(g.ar_fix ? { '@type': 'Offer', price: g.ar_eur, validFrom: s.h.id + '-01', priceValidUntil: vege } : { '@type': 'AggregateOffer', lowPrice: g.ar_eur }), priceCurrency: 'EUR', url: u + '/#gepek', seller: { '@id': u + '/#org' } } } }))] } },
     ],
   });
 }
@@ -143,7 +145,7 @@ export function oldal(s) {
   const { cfg } = s, kat = Object.entries(cfg.kategoriak).map(([k, v]) => [k, v.nev, s.termekek.filter(t => t.kategoria === k).length]).filter(x => x[2]);
   const kliens = {
     honap: s.h.id, napok: s.napok, nev: s.nev, vazlat: s.vazlat, goatcounter: cfg.goatcounter, mc: cfg.mailchimp, google: cfg.googleRendeles, tel: cfg.telefon.alkatresz, vetulet: VETULET, pontok: cfg.telephelyek.map(t => [t.nev, t.lat, t.lon]), helyek: Object.fromEntries(cfg.telephelyek.filter(t => t.telefon).map(t => [t.nev, t.telefon])),
-    termekek: [...s.termekek.map(t => ({ id: t.id, nev: `${t.marka} ${t.nev}`.trim(), sku: t.cikkszam, kat: t.kategoria, kep: kepCim(t.kep), info: t.info, ar: t.ar, regi: t.regi, menny: t.mennyisegi, szazalek: t.szazalek, kiemelt: t.kiemelt, feltetel: t.feltetel, ajandek: t.ajandek && { nev: t.ajandek.nev, kep: kepUt(t.ajandek.kep) } })),
+    termekek: [...s.termekek.map(t => ({ id: t.id, nev: `${t.marka} ${t.nev}`.trim(), sku: t.cikkszam, kat: t.kategoria, kep: kepCim(t.kep), info: t.info, ar: t.ar, regi: t.regi, menny: t.mennyisegi, szazalek: t.szazalek, kiemelt: t.kiemelt, feltetel: t.feltetel, ajandek: t.ajandek && { nev: t.ajandek.nev, kep: t.ajandek.kep && kepCim(t.ajandek.kep) } })),
       ...s.gepek.map(g => ({ id: g.id, nev: `${g.marka} ${g.nev}`, sku: 'gép', kat: 'gep', kep: kepCim(g.kep), info: g.leiras, eur: g.ar_eur, fix: g.ar_fix, ajandek: g.ajandek && { nev: g.ajandek } }))],
   };
   return `<!DOCTYPE html>
@@ -197,7 +199,7 @@ ${s.gepek.length ? `
 
 <section class="menete"><div class="keret">
   <h2>Így megy</h2>
-  <ol><li><h3>Összeállítod</h3><p>Hozzáadod, ami kell, és beállítod a darabszámot.${s.gepek.length ? ' Gép és alkatrész mehet együtt.' : ''}</p></li><li><h3>Elküldöd</h3><p>Megadod az elérhetőséged és a hozzád közeli telephelyet. Most még nem fizetsz.</p></li><li><h3>Visszahívunk</h3><p>A telephely kollégája egyezteti veled a szállítást, a végleges árat és a fizetést.</p></li></ol>
+  <ol><li><h3>Összeállítod</h3><p>Hozzáadod, ami kell, és beállítod a darabszámot.${s.gepek.length ? ' Gép és termék mehet együtt.' : ''}</p></li><li><h3>Elküldöd</h3><p>Megadod az elérhetőséged és a hozzád közeli telephelyet. Most még nem fizetsz.</p></li><li><h3>Visszahívunk</h3><p>A telephely kollégája egyezteti veled a szállítást, a végleges árat és a fizetést.</p></li></ol>
 </div></section>
 <section class="telephelyek"><div class="keret">
   <div class="terkepes">
@@ -218,12 +220,12 @@ ${s.gepek.length ? `
     <details><summary>Meddig érvényesek az árak?</summary><p>${s.ev}. ${s.vege}, vagy amíg a készlet tart. A következő hónapban új kínálat kerül ugyanerre a címre.</p></details>
     <details><summary>Megrendelésnek számít, ha elküldöm?</summary><p>Még nem. Kollégánk visszahív, és telefonon véglegesítitek a rendelést, a szállítást és a fizetés módját.</p></details>
     <details><summary>Bruttó vagy nettó árakat látok?</summary><p>Az árak nettó árak, az ÁFÁ-t nem tartalmazzák. A gépek ára euróban értendő.</p></details>
-    <details><summary>Honnan tudom, hogy jó-e a gépemhez az alkatrész?</summary><p>Kollégánk a visszahíváskor egyezteti veled a géptípust és a cikkszámot, mielőtt megrendeled.</p></details>
+    <details><summary>Honnan tudom, hogy illik-e a gépemhez, amit választok?</summary><p>Kollégánk a visszahíváskor egyezteti veled a géptípust és a cikkszámot, mielőtt megrendeled.</p></details>
   </div>
 </div></section>
 </main>
 <footer><div class="keret">
-  <p>${e(cfg.ceg)}. A képek illusztrációk. Az ajánlat ${s.ev}. ${s.nev} 1. és ${s.napok}. között vagy a készlet erejéig érvényes.</p>
+  <p>${e(cfg.ceg.replace(/\.$/, ''))}. A képek illusztrációk. Az ajánlat ${s.ev}. ${s.nev} 1. és ${s.napok}. között vagy a készlet erejéig érvényes.</p>
   <p><a href="${cfg.adatkezeles}" target="_blank" rel="noopener">Adatkezelési tájékoztató</a> <a href="https://www.chemicalseed.hu/">chemicalseed.hu</a></p>
 </div></footer>
 

@@ -82,7 +82,7 @@ function frissit() {
     const le = el('button', { type: 'button', className: 'le', onclick: () => { allit(id, 0); $('#kosar .bezar').focus(); } }, ikon(2)); le.setAttribute('aria-label', 'Törlöm: ' + t.nev);
     const li = el('li', {}, el('img', { src: t.kep, alt: '' }),
       el('strong', { textContent: t.nev }, el('small', { textContent: t.eur ? szam(t.eur) + (t.fix ? ' EUR' : ' EUR-tól') : ar ? ft(ar) + '/db' + (ar !== t.ar ? ' mennyiségi áron' : '') : 'Az árat telefonon mondjuk' }), t.ajandek && el('small', { textContent: 'Ajándék: ' + t.ajandek.nev })),
-      le, szamlalo(id), el('span', { className: 'reszossz', textContent: t.eur ? szam(t.eur * n) + ' EUR' : ar ? ft(ar * n) : '' }));
+      le, szamlalo(id), el('span', { className: 'reszossz', textContent: t.eur ? szam(t.eur * n) + (t.fix ? ' EUR' : ' EUR-tól') : ar ? ft(ar * n) : '' }));
     li.dataset.sor = id; return li;
   });
   $('#kLista').replaceChildren(...sorok);
@@ -236,6 +236,7 @@ function jelol(m, hiba) {
 urlap.addEventListener('input', ev => { const m = ev.target; if (m.classList.contains('hibas')) { jelol(m, mezoHiba(m)); if (!urlap.querySelector('.hibas')) uzenet.textContent = ''; } });
 urlap.onsubmit = async ev => {
   ev.preventDefault();
+  if (urlap.querySelector('[type=submit]').disabled) return; // már megy a küldés
   const mezok = [...urlap.querySelectorAll('[required]')], rossz = mezok.filter(m => mezoHiba(m));
   mezok.forEach(m => jelol(m, mezoHiba(m)));
   if (rossz.length) { uzenet.textContent = rossz[0].type === 'checkbox' ? 'Az elküldéshez fogadd el az adatkezelési tájékoztatót.' : 'Javítsd a pirossal jelölt mezőket.'; rossz[0].focus(); return; }
@@ -258,7 +259,7 @@ urlap.onsubmit = async ev => {
   const gomb = urlap.querySelector('[type=submit]'), felirat = gomb.textContent; gomb.disabled = true; gomb.textContent = 'Küldés…'; uzenet.textContent = '';
   const google = A.google ? kuldGoogle({ honap: A.honap, vezeteknev: f.LNAME.value, keresztnev: f.FNAME.value, telefon: f.PHONE.value, email, telephely: hely, megjegyzes: f.megjegyzes.value, gdpr: true, csapda: f.weblap2.value,
     ossz: Object.entries(kosar).reduce((a, [i, n]) => a + (T.get(i).eur ? 0 : (egysegar(T.get(i), n) || 0) * n), 0),
-    tetelek: Object.entries(kosar).map(([i, n]) => { const t = T.get(i); return { db: n, nev: t.nev, sku: t.sku, ar: t.eur ? 0 : egysegar(t, n) || 0, eur: t.eur || 0, fix: !!t.fix }; }) }) : null;
+    tetelek: Object.entries(kosar).map(([i, n]) => { const t = T.get(i); return { db: n, nev: t.nev + (t.ajandek ? ` + ajándék: ${t.ajandek.nev}` : ''), sku: t.sku, ar: t.eur ? 0 : egysegar(t, n) || 0, eur: t.eur || 0, fix: !!t.fix }; }) }) : null;
   // Két helyre megy; ha az egyik megkapta, a rendelés nem veszett el
   const [v, g] = await Promise.all([kuld(adat).catch(() => null), google?.catch(() => null)]);
   gomb.disabled = false; gomb.textContent = felirat;

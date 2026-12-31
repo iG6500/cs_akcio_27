@@ -155,6 +155,12 @@ function belefer(email) {
   return true;
 }
 
+function telSzep(t) { return t.replace(/^\+36(\d\d)(\d{3})(\d{4})$/, '06 $1 $2 $3'); }
+/** Forint és euró együtt, például: 17 000 Ft + gép 48 990 EUR-tól */
+function osszegSzoveg(r) {
+  const g = r.tetelek.filter(x => x.eur), eur = g.reduce((a, x) => a + x.eur * x.db, 0);
+  return [r.ossz && ezres(r.ossz) + ' Ft', eur && `gép ${ezres(eur)} EUR${g.every(x => x.fix) ? '' : '-tól'}`].filter(Boolean).join(' + ');
+}
 function ezres(n) { return String(n).replace(/\B(?=(\d{3})+$)/g, ' '); }
 function tetelSzoveg(x) { return `${x.db} db ${x.nev}${x.sku ? ` (${x.sku})` : ''}${x.eur ? `, ${ezres(x.eur)} EUR${x.fix ? '' : '-tól'}/db` : x.ar ? `, ${ezres(x.ar)} Ft/db` : ', ára kérdéses'}`; }
 function html(s) { return String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`); }
@@ -162,7 +168,7 @@ function html(s) { return String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0
 function ertesit(r, szam, sajatCim) {
   // Ha van sajatCim, a levél csak oda megy, a telephelynek és a másolatnak nem
   const cimzett = sajatCim || CIMZETTEK[r.telephely], nev = `${r.vezeteknev} ${r.keresztnev}`, link = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('tabla')).getUrl();
-  const adatok = [['Név', nev], ['Telefon', r.telefon], ['E-mail', r.email], ['Telephely', r.telephely], ['Megjegyzés', r.megjegyzes || '–'], ['Nettó összesen', r.ossz ? ezres(r.ossz) + ' Ft' : 'telefonon']];
+  const adatok = [['Név', nev], ['Telefon', r.telefon], ['E-mail', r.email], ['Telephely', r.telephely], ['Megjegyzés', r.megjegyzes || '–'], ['Nettó összesen', osszegSzoveg(r) || 'telefonon']];
   const level = { to: cimzett, replyTo: r.email, name: FELADO + ' akció', subject: `${sajatCim ? 'CSAK NEKED, a telephely nem kapta meg: ' : ''}Új rendelés ${szam}: ${nev}, ${r.telephely}`,
     body: `Hívd vissza: ${r.telefon}\n\n${adatok.map(x => x.join(': ')).join('\n')}\n\nTermékek:\n${r.tetelek.map(tetelSzoveg).join('\n')}\n\nTáblázat: ${link}`,
     htmlBody: `<div style="font:16px/1.5 Arial,sans-serif;color:#111;max-width:600px"><p style="background:#f9b115;padding:14px 18px;margin:0;font-size:20px"><b>Új rendelés: ${html(szam)}</b></p>
@@ -176,8 +182,8 @@ function ertesit(r, szam, sajatCim) {
 
 /** Szándékosan nincs benne a vevő által beírt szöveg, hogy a címet ne lehessen kéretlen üzenetek küldésére használni. */
 function visszaigazol(r, szam, proba_) {
-  const db = r.tetelek.reduce((a, x) => a + x.db, 0), tel = TELEFON[r.telephely];
-  const sorok = [`Megkaptuk az összeállításodat (${db} db termék${r.ossz ? `, nettó ${ezres(r.ossz)} Ft` : ''}).`,
+  const db = r.tetelek.reduce((a, x) => a + x.db, 0), tel = telSzep(TELEFON[r.telephely]), ossz = osszegSzoveg(r);
+  const sorok = [`Megkaptuk az összeállításodat (${db} db termék${ossz ? `, nettó ${ossz}` : ''}).`,
     `Rendelésszám: ${szam}`, 'Kollégánk hamarosan hív, és egyezteti veled, mit és mikorra tudunk szállítani. Most még nem kell fizetned.', `Ha sürgős, hívj minket: ${tel}`,
     'Ha nem te küldted, hagyd figyelmen kívül ezt a levelet.'];
   MailApp.sendEmail({ to: r.email, replyTo: proba_ ? tulajdonos() : CIMZETTEK[r.telephely], name: FELADO, subject: `Megkaptuk a rendelésed (${szam})`,
